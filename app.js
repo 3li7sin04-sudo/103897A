@@ -760,7 +760,18 @@ const I18N = {
     selectPackage: "Select Package...",
     clientNamePlaceholder: "Customer Full Name (Optional)",
     clientMobilePlaceholder: "Mobile Number (Optional)",
-    clientCprPlaceholder: "CPR / ID Number (Optional)"
+    clientCprPlaceholder: "CPR / ID Number (Optional)",
+    saveCalcBtn: "Save Calculation",
+    viewHistoryBtn: "View History",
+    historyTitle: "Calculation History",
+    historyClose: "Close",
+    historyLoading: "Loading your saved calculations...",
+    historyEmpty: "No saved calculations yet.",
+    historyDelete: "Delete",
+    historyDeleteConfirm: "Delete this saved calculation?",
+    historySaved: "Calculation saved successfully.",
+    historySignIn: "Please sign in using Admin Control before saving or viewing your history.",
+    historySaveError: "Could not save this calculation: "
   },
   ar: {
     appTitle: "حاسبة أجهزة بتلكو",
@@ -829,7 +840,18 @@ const I18N = {
     selectPackage: "اختر الباقة...",
     clientNamePlaceholder: "اسم العميل الكامل (اختياري)",
     clientMobilePlaceholder: "رقم الجوال (اختياري)",
-    clientCprPlaceholder: "رقم الشخصي / CPR (اختياري)"
+    clientCprPlaceholder: "رقم الشخصي / CPR (اختياري)",
+    saveCalcBtn: "حفظ العملية",
+    viewHistoryBtn: "سجل العمليات",
+    historyTitle: "سجل العمليات",
+    historyClose: "إغلاق",
+    historyLoading: "جارٍ تحميل العمليات المحفوظة...",
+    historyEmpty: "لا توجد عمليات محفوظة حتى الآن.",
+    historyDelete: "حذف",
+    historyDeleteConfirm: "هل تريد حذف هذه العملية المحفوظة؟",
+    historySaved: "تم حفظ العملية بنجاح.",
+    historySignIn: "يرجى تسجيل الدخول عبر لوحة التحكم للوصول إلى سجل العمليات.",
+    historySaveError: "تعذر حفظ العملية: "
   }
 };
 
@@ -929,6 +951,15 @@ const elements = {
   sa_total: document.getElementById('sa_total'),
   sa_resetBtn: document.getElementById('sa_resetBtn'),
   sa_printQuoteBtn: document.getElementById('sa_printQuoteBtn'),
+
+  saveHistoryBtn: document.getElementById('saveHistoryBtn'),
+  viewHistoryBtn: document.getElementById('viewHistoryBtn'),
+  sa_saveHistoryBtn: document.getElementById('sa_saveHistoryBtn'),
+  sa_viewHistoryBtn: document.getElementById('sa_viewHistoryBtn'),
+  historyDialog: document.getElementById('historyDialog'),
+  historyCloseBtn: document.getElementById('historyCloseBtn'),
+  historyMessage: document.getElementById('historyMessage'),
+  historyList: document.getElementById('historyList'),
 
   adminToggleBtn: document.getElementById('adminToggleBtn'),
   langToggleBtn: document.getElementById('langToggleBtn'),
@@ -1137,6 +1168,190 @@ function calculateStandaloneTotal() {
   elements.sa_monthlyWithRental.textContent = formatBD(deviceMonthly + insuranceMonthly + regFee + packageRentalFee);
 }
 
+
+function historyNumber(element, nullable = false) {
+  if (!element) return nullable ? null : 0;
+  const raw = String(element.textContent || '').replace(/[^0-9.-]/g, '');
+  const value = Number.parseFloat(raw);
+  return Number.isFinite(value) ? value : (nullable ? null : 0);
+}
+
+function selectedText(select) {
+  return select?.selectedOptions?.[0]?.textContent?.trim() || null;
+}
+
+function buildCalculationHistoryPayload(type, user) {
+  const isPostpaid = type === 'postpaid';
+  const customer = isPostpaid ? elements.customer : elements.sa_customer;
+  const pkg = isPostpaid ? elements.package : elements.sa_package;
+  const risk = isPostpaid ? elements.risk : elements.sa_risk;
+  const term = isPostpaid ? elements.term : elements.sa_term;
+  const insurance = isPostpaid ? elements.insurance : elements.sa_insurance;
+  const deviceInput = isPostpaid ? elements.deviceInput : elements.sa_deviceInput;
+  const devicePrice = Number.parseFloat(deviceInput?.value || '');
+  const totalElement = isPostpaid ? elements.total : elements.sa_total;
+
+  if (!Number.isFinite(devicePrice) || devicePrice <= 0) {
+    throw new Error(currentLang === 'ar' ? 'يرجى إدخال مبلغ جهاز صحيح قبل الحفظ.' : 'Enter a valid device amount before saving.');
+  }
+
+  const termMonths = Number(term?.value);
+  if (![12, 18, 24].includes(termMonths)) {
+    throw new Error(currentLang === 'ar' ? 'مدة التقسيط غير صحيحة.' : 'The installment term is invalid.');
+  }
+
+  const packageName = selectedText(pkg);
+  const bundleName = isPostpaid && tomSelectInstance ? (tomSelectInstance.getValue() || null) : null;
+
+  return {
+    user_id: user.id,
+    staff_email: user.email || null,
+    calculator_type: type,
+    customer_tenure: customer.value,
+    customer_segment: isPostpaid && elements.segment ? elements.segment.value : null,
+    package_name: packageName,
+    device_bundle: bundleName,
+    device_price: devicePrice,
+    installment_months: termMonths,
+    risk_category: selectedText(risk) || String(risk.value),
+    insurance_name: selectedText(insurance),
+    device_cap: historyNumber(isPostpaid ? elements.cap : elements.sa_cap, true),
+    amount_over_cap: historyNumber(isPostpaid ? elements.gap : elements.sa_gap),
+    device_monthly: historyNumber(isPostpaid ? elements.deviceMonthly : elements.sa_deviceMonthly),
+    insurance_monthly: historyNumber(isPostpaid ? elements.insuranceAmount : elements.sa_insuranceAmount),
+    risk_down_payment: historyNumber(isPostpaid ? elements.riskDP : elements.sa_riskDP),
+    device_vat: historyNumber(isPostpaid ? elements.vat : elements.sa_vat),
+    insurance_vat: historyNumber(isPostpaid ? elements.insuranceVat : elements.sa_insuranceVat),
+    total_upfront: historyNumber(totalElement),
+    total_monthly: historyNumber(isPostpaid ? elements.monthly : elements.sa_monthly),
+    total_monthly_with_rental: historyNumber(isPostpaid ? elements.monthlyWithRental : elements.sa_monthlyWithRental)
+  };
+}
+
+async function getCurrentHistoryUser() {
+  const client = window.BatelcoSupabase;
+  if (!client) throw new Error('Supabase is not configured.');
+  const { data: { user }, error } = await client.auth.getUser();
+  if (error || !user) throw new Error('Please sign in using Admin Control before saving or viewing your history.');
+  const { data: profile, error: profileError } = await client
+    .from('profiles').select('role').eq('id', user.id).maybeSingle();
+  if (profileError || !profile || !['staff', 'admin'].includes(profile.role)) {
+    throw new Error('Your account does not have an authorized staff or administrator role.');
+  }
+  return { client, user };
+}
+
+function setHistoryMessage(message, state = 'info') {
+  if (!elements.historyMessage) return;
+  elements.historyMessage.textContent = message;
+  elements.historyMessage.dataset.state = state;
+}
+
+async function saveCalculationHistory(type) {
+  try {
+    const { client, user } = await getCurrentHistoryUser();
+    const payload = buildCalculationHistoryPayload(type, user);
+    const { error } = await client.from('calculation_history').insert(payload);
+    if (error) throw error;
+    alert(I18N[currentLang].historySaved);
+  } catch (error) {
+    console.error('Calculation history save failed:', error);
+    const message = error.message || 'Unknown error';
+    alert((currentLang === 'ar' ? 'تعذر حفظ العملية: ' : 'Could not save calculation: ') + message);
+  }
+}
+
+function renderCalculationHistory(records) {
+  const list = elements.historyList;
+  list.replaceChildren();
+
+  if (!records.length) {
+    const empty = document.createElement('p');
+    empty.className = 'history-empty';
+    empty.textContent = I18N[currentLang].historyEmpty;
+    list.appendChild(empty);
+    return;
+  }
+
+  records.forEach(record => {
+    const card = document.createElement('article');
+    card.className = 'history-entry';
+
+    const heading = document.createElement('div');
+    heading.className = 'history-entry-heading';
+    const title = document.createElement('strong');
+    title.textContent = record.device_bundle || record.package_name || (record.calculator_type === 'postpaid' ? 'Postpaid calculation' : 'Standalone calculation');
+    const type = document.createElement('span');
+    type.className = 'history-type';
+    type.textContent = record.calculator_type === 'postpaid' ? 'Postpaid' : 'Standalone';
+    heading.append(title, type);
+
+    const meta = document.createElement('p');
+    meta.className = 'history-meta';
+    meta.textContent = new Date(record.created_at).toLocaleString() +
+      ' · ' + (record.staff_email || 'Staff') +
+      ' · ' + record.installment_months + ' months';
+
+    const details = document.createElement('p');
+    details.className = 'history-meta';
+    details.textContent = [record.package_name, record.customer_tenure, record.risk_category, record.insurance_name]
+      .filter(Boolean).join(' · ');
+
+    const totals = document.createElement('div');
+    totals.className = 'history-totals';
+    const upfront = document.createElement('strong');
+    upfront.textContent = 'Upfront: BD ' + Number(record.total_upfront).toFixed(2);
+    const monthly = document.createElement('strong');
+    monthly.textContent = 'Monthly: BD ' + Number(record.total_monthly).toFixed(2);
+    totals.append(upfront, monthly);
+
+    const footer = document.createElement('div');
+    footer.className = 'history-entry-footer';
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'history-delete';
+    remove.textContent = I18N[currentLang].historyDelete;
+    remove.addEventListener('click', async () => {
+      if (!confirm(I18N[currentLang].historyDeleteConfirm)) return;
+      try {
+        const { client } = await getCurrentHistoryUser();
+        const { error } = await client.from('calculation_history').delete().eq('id', record.id);
+        if (error) throw error;
+        await loadCalculationHistory();
+      } catch (error) {
+        alert(error.message || 'Could not delete this calculation.');
+      }
+    });
+    footer.appendChild(remove);
+    card.append(heading, meta, details, totals, footer);
+    list.appendChild(card);
+  });
+}
+
+async function loadCalculationHistory() {
+  try {
+    setHistoryMessage(I18N[currentLang].historyLoading);
+    elements.historyList.replaceChildren();
+    const { client } = await getCurrentHistoryUser();
+    const { data, error } = await client.from('calculation_history')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(50);
+    if (error) throw error;
+    setHistoryMessage('');
+    renderCalculationHistory(data || []);
+  } catch (error) {
+    console.error('Calculation history load failed:', error);
+    setHistoryMessage(error.message || 'Could not load calculation history.', 'error');
+    elements.historyList.replaceChildren();
+  }
+}
+
+async function openCalculationHistory() {
+  elements.historyDialog.hidden = false;
+  await loadCalculationHistory();
+}
+
 function populateRemoveBundleDropdown() {
   const removeBundleSelect = elements.adminRemoveBundleSelect;
   if (!removeBundleSelect) return;
@@ -1326,6 +1541,14 @@ function setupEventListeners() {
   });
 
   elements.printQuoteBtn.addEventListener('click', printQuotation);
+  if (elements.saveHistoryBtn) elements.saveHistoryBtn.addEventListener('click', () => saveCalculationHistory('postpaid'));
+  if (elements.viewHistoryBtn) elements.viewHistoryBtn.addEventListener('click', openCalculationHistory);
+  if (elements.sa_saveHistoryBtn) elements.sa_saveHistoryBtn.addEventListener('click', () => saveCalculationHistory('standalone'));
+  if (elements.sa_viewHistoryBtn) elements.sa_viewHistoryBtn.addEventListener('click', openCalculationHistory);
+  if (elements.historyCloseBtn) elements.historyCloseBtn.addEventListener('click', () => { elements.historyDialog.hidden = true; });
+  if (elements.historyDialog) elements.historyDialog.addEventListener('click', event => {
+    if (event.target === elements.historyDialog) elements.historyDialog.hidden = true;
+  });
   if (elements.sa_printQuoteBtn) elements.sa_printQuoteBtn.addEventListener('click', printQuotation);
 
   elements.adminToggleBtn.addEventListener('click', () => {
