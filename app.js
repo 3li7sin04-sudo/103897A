@@ -1315,6 +1315,16 @@ function setupEventListeners() {
     applyLanguage(currentLang === 'en' ? 'ar' : 'en');
   });
 
+  document.querySelectorAll('.details-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const details = btn.nextElementSibling;
+      const shouldShow = details.hidden;
+      details.hidden = !shouldShow;
+      btn.textContent = shouldShow ? 'Hide Details' : 'Show Details';
+      btn.setAttribute('aria-expanded', String(shouldShow));
+    });
+  });
+
   elements.printQuoteBtn.addEventListener('click', printQuotation);
   if (elements.sa_printQuoteBtn) elements.sa_printQuoteBtn.addEventListener('click', printQuotation);
 

@@ -849,3 +849,21 @@ input:focus, select:focus {
 .auth-message { color: var(--text-muted); line-height: 1.5; }
 .auth-message[data-state="error"] { color: #ff9aa9; }
 .auth-message[data-state="success"] { color: #9be7b0; }
+
+
+/* Calculation breakdown is collapsed by default. */
+.details-toggle {
+  align-self: flex-start;
+  margin: 0 0 10px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: var(--navy);
+  color: var(--text-color);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.details-toggle:hover { filter: brightness(1.15); }
+.calculation-details { display: flex; flex-direction: column; }
+.calculation-details[hidden] { display: none !important; }
