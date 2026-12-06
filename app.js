@@ -1200,7 +1200,7 @@ function buildCalculationHistoryPayload(type, user) {
     throw new Error(currentLang === 'ar' ? 'مدة التقسيط غير صحيحة.' : 'The installment term is invalid.');
   }
 
-  const packageName = selectedText(pkg);
+  const packageName = pkg?.value ? selectedText(pkg) : null;
   const bundleName = isPostpaid && tomSelectInstance ? (tomSelectInstance.getValue() || null) : null;
 
   return {
@@ -1294,8 +1294,13 @@ function renderCalculationHistory(records) {
 
     const details = document.createElement('p');
     details.className = 'history-meta';
-    details.textContent = [record.package_name, record.customer_tenure, record.risk_category, record.insurance_name]
-      .filter(Boolean).join(' · ');
+    details.textContent = [
+      record.package_name,
+      'Device: BD ' + Number(record.device_price).toFixed(3),
+      record.customer_tenure,
+      record.risk_category,
+      record.insurance_name
+    ].filter(Boolean).join(' · ');
 
     const totals = document.createElement('div');
     totals.className = 'history-totals';
