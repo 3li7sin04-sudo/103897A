@@ -59,11 +59,19 @@
     const options = packageSelect ? [...packageSelect.options].filter(o => o.value) : [];
     let pkg = null;
     const packageWords = q.replace(/\b(new customer|existing customer|standalone|postpaid|high|medium|med|low|no risk|risk|calculate|calculation|quote|please|months?|mos?)\b/g, ' ');
+    // Prefer the full package name so "Basic BD11" cannot accidentally
+    // select "Basic Int BD11" just because both contain the same rental.
+    const requestedPackage = q.match(/\b(basic(?:\s+int)?|extra(?:\s+int|\s+plus|\s+max)?|one\s+plan(?:\s+plus|\s+max|\s+child)?|staff)\s+(?:bd\s*)?(10\.5|11|12\.5|15|16|18\.5|22|30|33|44|66|77|110)\b/i);
+    if (requestedPackage) {
+      const wanted = requestedPackage[0].toLowerCase().replace(/\s+/g, ' ').trim();
+      pkg = options.find(o => o.textContent.toLowerCase().replace(/\s+/g, ' ').trim() === wanted)
+        || options.find(o => o.textContent.toLowerCase().replace(/\s+/g, ' ').includes(wanted));
+    }
     const numericPackage = q.match(/\b(?:bd\s*)?(10\.5|11|12\.5|15|16|18\.5|22|30|33|44|66|77|110)\b/i);
-    if (numericPackage) {
+    if (!pkg && numericPackage) {
       pkg = options.find(o => {
         const val = String(o.value).replace(/[^\d.]/g, '');
-        return val === numericPackage[1] || o.textContent.toLowerCase().includes(numericPackage[1] + ' bd');
+        return val === numericPackage[1] || new RegExp('\\\\b' + numericPackage[1].replace('.', '\\\\.') + '\\\\b').test(o.textContent);
       });
     }
     if (!pkg) {
@@ -100,16 +108,29 @@
     }
     const set = (id, value) => {
       const el = $(prefix + id);
-      if (!el) return;
-      el.value = value;
+      if (!el) throw new Error('Missing calculator field: ' + prefix + id);
+      el.value = String(value);
       fire(el);
     };
-    set('customer', data.tenure);
-    set('package', data.pkg.value);
-    set('risk', data.risk);
-    set('term', data.term);
-    set('insurance', data.insurance);
-    set('device', data.amount);
+    try {
+      set('customer', data.tenure);
+      set('package', data.pkg.value);
+      set('risk', data.risk);
+      set('term', data.term);
+      set('insurance', data.insurance);
+      set('device', data.amount);
+      // Explicitly invoke the same calculator function used by the page.
+      // This avoids relying only on synthetic input/change events.
+      if (data.isStandalone && typeof window.calculateStandaloneTotal === 'function') {
+        window.calculateStandaloneTotal();
+      } else if (!data.isStandalone && typeof window.calculateTotal === 'function') {
+        window.calculateTotal();
+      }
+    } catch (error) {
+      return isArabic()
+        ? 'تعذر تحديث حقول الحاسبة. يرجى تحديث الصفحة والمحاولة مرة أخرى.'
+        : 'I could not update the calculator fields. Please refresh the page and try again.';
+    }
     const cap = money(prefix + 'cap');
     const gap = money(prefix + 'gap');
     const monthlyDevice = money(prefix + 'deviceMonthly');
