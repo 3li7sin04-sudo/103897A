@@ -1,61 +1,76 @@
 # Authentication and administrator data security
 
-The calculator remains available to staff without signing in. The **Admin Control** panel is gated by Supabase Authentication and an administrator role in the Row-Level-Security-protected `public.profiles` table.
+The calculator supports two authenticated roles:
+
+- **Staff:** can sign in and use the calculator. Staff cannot manage packages, device bundles, or administrator settings.
+- **Admin:** can use the calculator and manage shared package, cap, and device-bundle settings.
 
 ## 1. Configure Supabase
 
-1. Create a Supabase project.
-2. In **Project Settings → API**, copy the Project URL and public anon/publishable key.
-3. Replace the placeholders in `auth-config.js`.
+1. Open the Batelco Device Calculator project in Supabase.
+2. In **Authentication → Providers → Email**, keep Email enabled.
+3. In **Authentication → Settings / Sign-in**, keep **Confirm email** enabled. Staff must verify their mailbox before signing in.
+4. Set the project Site URL and allowed redirect URLs to the calculator's deployed HTTPS address (and localhost during development if needed).
+5. In **Project Settings → API Keys**, use only the project URL and public publishable key in `auth-config.js`.
 
-The anon/publishable key is intended for browser use. **Never place a `service_role` key, database password, or other secret in frontend files or GitHub.**
+The publishable key is intended for browser use. **Never put a service_role key, secret key, or database password in frontend files or GitHub.**
 
-## 2. Create the database tables and policies
+## 2. Database protections
 
-Run the complete `supabase/schema.sql` file in the Supabase SQL Editor. It creates:
+The database schema creates:
 
-- `profiles`: maps each Supabase Auth user to `admin` or `staff`.
-- `calculator_settings`: centrally stores postpaid caps, standalone caps, and device bundle prices.
-- Row Level Security policies: allow calculator settings to be read, but permit INSERT, UPDATE, and DELETE only for users whose profile role is `admin`.
+- `profiles`: maps each Auth user to `admin` or `staff`.
+- `calculator_settings`: centrally stores package caps and device bundle prices.
+- Row Level Security policies that permit settings writes only for admins.
 
-The `public.is_calculator_admin()` function performs the database-side role check. The browser's role check is for interface feedback only; the database policies are the actual enforcement boundary.
+The database also has a signup trigger in the private schema. It validates every new Auth user's email against `^[0-9]{6}@btc\\.com\\.bh$` and automatically inserts a `staff` profile. Invalid addresses are rejected by the database even if someone bypasses the website form. Existing profiles are not overwritten, so the current admin role is preserved.
 
-## 3. Create accounts and assign roles
+The private `is_calculator_admin()` function performs the database-side role check. The browser's role check is for interface behavior only; RLS is the actual enforcement boundary.
 
-1. Create staff accounts under Supabase **Authentication → Users**. Disable public sign-ups unless required.
-2. Copy each user's UUID.
-3. Assign the role from the SQL Editor:
+## 3. Staff registration
+
+1. Open the calculator and choose **Admin Control**.
+2. Select **New staff member? Create an account**.
+3. Register with a six-digit Batelco email address, for example `123456@btc.com.bh`.
+4. Use a password of at least 8 characters.
+5. Open the verification email and confirm the address.
+6. Return to the calculator and sign in.
+
+Each eligible employee creates their own account. The system does not create accounts for every possible six-digit number. A verified mailbox proves control of that address, but it does not independently verify current employment; for a production company deployment, prefer Batelco-managed SSO or an HR-maintained allowlist if available.
+
+## 4. Administrator accounts
+
+Only a trusted project owner should assign or change roles. The current administrator remains an admin. To assign another administrator, use the SQL Editor with that person's Auth UUID:
 
 ```sql
 insert into public.profiles (id, role)
-values ('USER-UUID-HERE', 'admin');
+values ('USER-UUID-HERE', 'admin')
+on conflict (id) do update set role = 'admin';
 ```
 
-Use `staff` for standard users. Only a trusted project owner should assign or change roles. The client has read-only access to `profiles`; users cannot promote themselves.
+Do not give staff access to the SQL Editor or project-owner credentials.
 
-## 4. Authentication and settings flow
+## 5. Authentication and settings flow
 
-1. Staff can use the calculator without signing in.
-2. Clicking **Admin Control** opens the sign-in dialog.
-3. Supabase Auth verifies email/password and manages the user's session and token refresh.
-4. The app reads the signed-in user's own profile row.
-5. The admin panel is displayed only when the role is `admin`.
-6. Calculator settings are loaded from `calculator_settings`.
-7. Admin package/bundle changes are sent to Supabase. RLS rejects writes from standard staff or anonymous users even if they bypass the frontend.
+1. Staff register with a matching email and confirm their mailbox.
+2. The database creates their `staff` profile automatically.
+3. Staff sign in and can use the calculator.
+4. Admins sign in with their existing account and see the Admin Control panel.
+5. RLS rejects package and bundle writes from staff even if they bypass the frontend.
 
-The first verified administrator initializes the shared settings row from the repository's built-in package and bundle defaults. Review the values in the calculator after the first setup. Existing per-browser Local Storage settings are no longer the source of truth.
+Calculator settings are readable without sign-in because they contain package caps and device bundle prices, not customer records or credentials. Do not store customer personal information in this table.
 
-## 5. Security notes
+## 6. Production security checklist
 
-- Calculator settings are readable without sign-in because they contain package caps and device bundle prices, not customer records or credentials. Do not store customer personal information in this table.
-- The `updated_by` field is checked against the authenticated user by RLS.
-- The public anon/publishable key is not a secret. Never expose a `service_role` key in browser code.
-- MFA is not configured by this integration. Enable and enforce Supabase MFA, and require an AAL2 session for privileged operations, before production use.
-- This change protects writes to package and bundle settings at the database layer. Production deployment should still include operational review, backups, monitoring, and a tested recovery process.
+- Keep email confirmation enabled and configure the correct redirect URLs.
+- Enable leaked-password protection in **Authentication → Settings**.
+- Configure and enforce Supabase MFA for administrators; require an AAL2 session for privileged operations before production use. MFA is not implemented by this signup change.
+- Review the security advisors, backups, monitoring, and recovery process.
+- Test a staff account and an admin account before publishing. Confirm staff cannot create, edit, or delete package settings.
 
 ## Files
 
-- `auth-config.js`: public Supabase project settings placeholders.
-- `auth.js`: sign-in, session handling, and administrator-role gate.
+- `auth-config.js`: public Supabase project URL and publishable key.
+- `auth.js`: staff signup, sign-in, session handling, and role-aware admin gate.
 - `secure-admin-data.js`: central settings loading and admin-only write operations.
 - `supabase/schema.sql`: profile/settings tables and RLS policies.
