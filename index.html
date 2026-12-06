@@ -164,6 +164,7 @@
                   <option value="device" selected data-i18n="insDevice">Device Insure</option>
                   <option value="international" data-i18n="insInt">Device Insure International</option>
                   <option value="vip" data-i18n="insVip">Device Insure VIP</option>
+                  <option value="applecare" data-i18n="insAppleCare">Apple Care Protect+</option>
                 </select>
               </div>
 
@@ -293,6 +294,7 @@
                   <option value="device" data-i18n="insDevice">Device Insure</option>
                   <option value="international" data-i18n="insInt">Device Insure International</option>
                   <option value="vip" data-i18n="insVip">Device Insure VIP</option>
+                  <option value="applecare" data-i18n="insAppleCare">Apple Care Protect+</option>
                 </select>
               </div>
 
@@ -358,8 +360,30 @@
     </div>
   </main>
 
+
+  <!-- Authentication dialog: admin access is granted only after Supabase verifies the account role. -->
+  <div id="authDialog" class="auth-backdrop" hidden>
+    <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button type="button" id="authCloseBtn" class="auth-close" aria-label="Close">×</button>
+      <h2 id="authTitle">Batelco account sign in</h2>
+      <p id="authMessage" class="auth-message">Sign in with an authorized staff account.</p>
+      <form id="authForm">
+        <label for="authEmail">Email</label>
+        <input id="authEmail" name="email" type="email" autocomplete="username" required>
+        <label for="authPassword">Password</label>
+        <input id="authPassword" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit" id="authSubmitBtn">Sign in</button>\n        <button type="button" id="authModeToggle" class="auth-secondary">New staff member? Create an account</button>
+      </form>
+      <button type="button" id="authSignOutBtn" class="auth-secondary" hidden>Sign out</button>
+    </section>
+  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
   <script src="app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="secure-admin-data.js"></script>
 </body>
 </html>

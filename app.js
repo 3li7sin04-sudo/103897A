@@ -738,6 +738,7 @@ const I18N = {
     insDevice: "Device Insure",
     insInt: "Device Insure International",
     insVip: "Device Insure VIP",
+    insAppleCare: "Apple Care Protect+",
     bundleLabel: "Device Bundle",
     searchBundle: "Search bundle...",
     deviceAmountLabel: "Device Amount (BD)",
@@ -806,6 +807,7 @@ const I18N = {
     insDevice: "تأمين الجهاز",
     insInt: "تأمين الجهاز الدولي",
     insVip: "تأمين الجهاز VIP",
+    insAppleCare: "Apple Care Protect+",
     bundleLabel: "حزمة الجهاز",
     searchBundle: "ابحث عن حزمة...",
     deviceAmountLabel: "مبلغ الجهاز (د.ب)",
@@ -832,10 +834,11 @@ const I18N = {
 };
 
 let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || 'en';
-let PKG_CAPS = JSON.parse(localStorage.getItem(STORAGE_KEYS.postpaid)) || DEFAULT_PKG_CAPS;
-let SA_PKG_CAPS = JSON.parse(localStorage.getItem(STORAGE_KEYS.standalone)) || DEFAULT_SA_PKG_CAPS;
-let BUNDLES_DATA = JSON.parse(localStorage.getItem(STORAGE_KEYS.bundles)) || DEFAULT_BUNDLES;
-localStorage.setItem(STORAGE_KEYS.bundles, JSON.stringify(BUNDLES_DATA));
+// Package caps and bundles are loaded from Supabase by secure-admin-data.js.
+// Local Storage is deliberately not used as the source of truth for business settings.
+let PKG_CAPS = DEFAULT_PKG_CAPS;
+let SA_PKG_CAPS = DEFAULT_SA_PKG_CAPS;
+let BUNDLES_DATA = DEFAULT_BUNDLES;
 
 function fixInfinity(list) {
   return list.map(p => ({
@@ -849,23 +852,28 @@ PKG_CAPS = fixInfinity(PKG_CAPS);
 SA_PKG_CAPS = fixInfinity(SA_PKG_CAPS);
 
 function saveToLocalStorage() {
-  localStorage.setItem(STORAGE_KEYS.postpaid, JSON.stringify(PKG_CAPS));
-  localStorage.setItem(STORAGE_KEYS.standalone, JSON.stringify(SA_PKG_CAPS));
-  localStorage.setItem(STORAGE_KEYS.bundles, JSON.stringify(BUNDLES_DATA));
+  // Only the language preference is local. Package and bundle data are stored in Supabase.
   localStorage.setItem(STORAGE_KEYS.lang, currentLang);
 }
 
 const INSURANCE_VAT_PLANS = {
   device: { 12: 3.90, 18: 5.85, 24: 7.80 },
   international: { 12: 5.10, 18: 7.65, 24: 10.20 },
-  vip: { 12: 6.30, 18: 9.45, 24: 12.60 }
+  vip: { 12: 6.30, 18: 9.45, 24: 12.60 },
+  applecare: { 12: 0, 18: 0, 24: 0 }
 };
 
 const INSURANCE_MONTHLY_RATES = {
   device: 3.25,
   international: 4.25,
-  vip: 5.25
+  vip: 5.25,
+  applecare: { 12: 10.12, 18: 6.7466666667, 24: 5.06 }
 };
+
+function getInsuranceMonthlyRate(insuranceType, termVal) {
+  const rate = INSURANCE_MONTHLY_RATES[insuranceType];
+  return rate && typeof rate === "object" ? (rate[termVal] || 0) : (rate || 0);
+}
 
 let tomSelectInstance = null;
 
@@ -1025,6 +1033,17 @@ function formatBD(amount) {
   return `BD ${Number(amount).toFixed(2)}`;
 }
 
+function formatBD3(amount) {
+  if (!isFinite(amount)) return currentLang === 'ar' ? "بدون سقف" : "No Cap";
+  return `BD ${Number(amount).toFixed(3)}`;
+}
+
+function getPackageRentalFee(pkgKey) {
+  if (!pkgKey || pkgKey === '0') return 0;
+  const match = String(pkgKey).match(/(\d+(?:\.\d+)?)/);
+  return match ? Number(match[1]) : 0;
+}
+
 function findPkg(pkgKey, type = 'postpaid') {
   const list = type === 'postpaid' ? PKG_CAPS : SA_PKG_CAPS;
   return list.find(p => p.key === pkgKey);
@@ -1039,7 +1058,7 @@ function calculateTotal() {
   const segment = elements.segment ? elements.segment.value : 'mass';
   const selectedPkgKey = elements.package.value;
   
-  const packageRentalFee = selectedPkgKey === '0' ? 0 : (selectedPkgKey ? (parseFloat(selectedPkgKey) || 0) : 0);
+  const packageRentalFee = getPackageRentalFee(selectedPkgKey);
   const insuranceType = elements.insurance.value;
   const addAppleCharges = elements.appleCharges ? elements.appleCharges.checked : false;
   const addRegFee = elements.regFeeCheck ? elements.regFeeCheck.checked : false;
@@ -1051,7 +1070,7 @@ function calculateTotal() {
   let insuranceMonthly = 0;
   if (insuranceType !== '0') {
     if (INSURANCE_VAT_PLANS[insuranceType]) insuranceVat = INSURANCE_VAT_PLANS[insuranceType][termVal] || 0;
-    if (INSURANCE_MONTHLY_RATES[insuranceType]) insuranceMonthly = INSURANCE_MONTHLY_RATES[insuranceType];
+    insuranceMonthly = getInsuranceMonthlyRate(insuranceType, termVal);
   }
 
   const amountToFinance = selectedPkgKey ? Math.min(deviceVal, cap) : deviceVal;
@@ -1065,7 +1084,7 @@ function calculateTotal() {
   elements.cap.textContent = selectedPkgKey ? formatBD(cap) : "BD 0.00";
   elements.gap.textContent = selectedPkgKey ? formatBD(gap) : "BD 0.00";
   elements.deviceMonthly.textContent = formatBD(deviceMonthly);
-  elements.insuranceAmount.textContent = formatBD(insuranceMonthly);
+  elements.insuranceAmount.textContent = formatBD3(insuranceMonthly);
   elements.riskDP.textContent = formatBD(riskDP);
   elements.vat.textContent = formatBD(vat);
   elements.insuranceVat.textContent = formatBD(insuranceVat);
@@ -1081,7 +1100,7 @@ function calculateStandaloneTotal() {
   const riskMonths = Number(elements.sa_risk.value);
   const tenure = elements.sa_customer.value;
   const selectedPkgKey = elements.sa_package.value;
-  const packageRentalFee = selectedPkgKey ? (parseFloat(selectedPkgKey) || 0) : 0;
+  const packageRentalFee = getPackageRentalFee(selectedPkgKey);
   const insuranceType = elements.sa_insurance.value;
   const addRegFee = elements.sa_regFeeCheck ? elements.sa_regFeeCheck.checked : false;
 
@@ -1109,7 +1128,7 @@ function calculateStandaloneTotal() {
   elements.sa_cap.textContent = selectedPkgKey ? formatBD(cap) : "BD 0.00";
   elements.sa_gap.textContent = selectedPkgKey ? formatBD(gap) : "BD 0.00";
   elements.sa_deviceMonthly.textContent = formatBD(deviceMonthly);
-  elements.sa_insuranceAmount.textContent = formatBD(insuranceMonthly);
+  elements.sa_insuranceAmount.textContent = formatBD3(insuranceMonthly);
   elements.sa_riskDP.textContent = formatBD(riskDP);
   elements.sa_vat.textContent = formatBD(vat);
   elements.sa_insuranceVat.textContent = formatBD(insuranceVat);
@@ -1131,14 +1150,71 @@ function populateRemoveBundleDropdown() {
   });
 }
 
-function initTomSelect() {
-  if (!elements.deviceBundleSelect) return;
+function getBundlesForSelectedPackage() {
+  const selectedPackage = findPkg(elements.package.value, 'postpaid');
+  const packageName = String(selectedPackage?.label || '').toLowerCase();
+  const packageKey = String(selectedPackage?.key || '').toLowerCase();
 
-  const options = Object.entries(BUNDLES_DATA).map(([name, price]) => ({
+  let category = 'general';
+  if (packageName.includes('staff') || packageKey === '0') {
+    category = 'staff';
+  } else if (packageName.includes('one plan plus')) {
+    category = 'one-plan-plus';
+  } else if (packageName.includes('one max plus') || packageName.includes('one plan max')) {
+    category = 'one-plan-max';
+  } else if (packageName.includes('extra max') || packageKey === '22') {
+    category = 'extra-max';
+  }
+
+  const entries = Object.entries(BUNDLES_DATA);
+  if (category === 'extra-max') {
+    // Keep all bundles available, but put Extra Max-specific bundles first.
+    entries.sort(([nameA], [nameB]) => {
+      const aIsExtraMax = /extra\s*max/i.test(nameA);
+      const bIsExtraMax = /extra\s*max/i.test(nameB);
+      return Number(bIsExtraMax) - Number(aIsExtraMax);
+    });
+  }
+
+  return entries.filter(([bundleName]) => {
+    const name = bundleName.toLowerCase();
+    const isOnePlanPlus = name.includes('one plan plus');
+    const isOnePlanMax = name.includes('one plan max') || name.includes('one max');
+    const isStaffBundle = /\bstf\b/.test(name) || name.includes('staff');
+
+    if (category === 'staff') return isStaffBundle;
+    if (category === 'one-plan-plus') return isOnePlanPlus;
+    if (category === 'one-plan-max') return isOnePlanMax;
+    if (category === 'extra-max') return true;
+    // Standard One Plan and Child packages show regular bundles only.
+    return !isOnePlanPlus && !isOnePlanMax;
+  }).map(([name, price]) => ({
     value: name,
     text: name,
     price: price
   }));
+}
+function updateBundleFilter() {
+  if (!tomSelectInstance) return;
+
+  const selectedValue = tomSelectInstance.getValue();
+  const allowedOptions = getBundlesForSelectedPackage();
+  const allowedValues = new Set(allowedOptions.map(option => option.value));
+
+  if (selectedValue && !allowedValues.has(selectedValue)) {
+    tomSelectInstance.clear(true);
+    elements.deviceInput.value = '';
+  }
+
+  tomSelectInstance.clearOptions();
+  tomSelectInstance.addOptions(allowedOptions);
+  tomSelectInstance.refreshOptions(false);
+}
+
+function initTomSelect() {
+  if (!elements.deviceBundleSelect) return;
+
+  const options = getBundlesForSelectedPackage();
 
   if (tomSelectInstance) tomSelectInstance.destroy();
 
@@ -1304,6 +1380,11 @@ function setupEventListeners() {
   };
 
   if (elements.resetBtn) elements.resetBtn.addEventListener('click', handleReset);
+
+  elements.package.addEventListener('change', () => {
+    updateBundleFilter();
+    calculateTotal();
+  });
 
   [elements.customer, elements.segment, elements.package, elements.risk, elements.term,
    elements.insurance, elements.appleCharges, elements.regFeeCheck, elements.deviceInput,
