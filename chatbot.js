@@ -71,7 +71,7 @@
     if (!pkg && numericPackage) {
       pkg = options.find(o => {
         const val = String(o.value).replace(/[^\d.]/g, '');
-        return val === numericPackage[1] || new RegExp('\\\\b' + numericPackage[1].replace('.', '\\\\.') + '\\\\b').test(o.textContent);
+        return val === numericPackage[1] || new RegExp('\\b' + numericPackage[1].replace('.', '\\.') + '\\b').test(o.textContent);
       });
     }
     if (!pkg) {
