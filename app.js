@@ -1033,6 +1033,11 @@ function formatBD(amount) {
   return `BD ${Number(amount).toFixed(2)}`;
 }
 
+function formatBD3(amount) {
+  if (!isFinite(amount)) return currentLang === 'ar' ? "بدون سقف" : "No Cap";
+  return `BD ${Number(amount).toFixed(3)}`;
+}
+
 function getPackageRentalFee(pkgKey) {
   if (!pkgKey || pkgKey === '0') return 0;
   const match = String(pkgKey).match(/(\d+(?:\.\d+)?)/);
@@ -1079,7 +1084,7 @@ function calculateTotal() {
   elements.cap.textContent = selectedPkgKey ? formatBD(cap) : "BD 0.00";
   elements.gap.textContent = selectedPkgKey ? formatBD(gap) : "BD 0.00";
   elements.deviceMonthly.textContent = formatBD(deviceMonthly);
-  elements.insuranceAmount.textContent = formatBD(insuranceMonthly);
+  elements.insuranceAmount.textContent = formatBD3(insuranceMonthly);
   elements.riskDP.textContent = formatBD(riskDP);
   elements.vat.textContent = formatBD(vat);
   elements.insuranceVat.textContent = formatBD(insuranceVat);
@@ -1123,7 +1128,7 @@ function calculateStandaloneTotal() {
   elements.sa_cap.textContent = selectedPkgKey ? formatBD(cap) : "BD 0.00";
   elements.sa_gap.textContent = selectedPkgKey ? formatBD(gap) : "BD 0.00";
   elements.sa_deviceMonthly.textContent = formatBD(deviceMonthly);
-  elements.sa_insuranceAmount.textContent = formatBD(insuranceMonthly);
+  elements.sa_insuranceAmount.textContent = formatBD3(insuranceMonthly);
   elements.sa_riskDP.textContent = formatBD(riskDP);
   elements.sa_vat.textContent = formatBD(vat);
   elements.sa_insuranceVat.textContent = formatBD(insuranceVat);
