@@ -1676,21 +1676,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 document.addEventListener('DOMContentLoaded', () => {
-  const helpDialog = document.getElementById('helpGuideDialog');
-  const helpButton = document.getElementById('helpGuideBtn');
-  const closeButton = document.getElementById('helpGuideCloseBtn');
-  const refreshHelpLanguage = () => {
-    const arabic = document.documentElement.lang === 'ar';
-    document.querySelector('.help-copy-en').hidden = arabic;
-    document.querySelector('.help-copy-ar').hidden = !arabic;
-    document.getElementById('helpGuideTitle').textContent = arabic ? 'دليل استخدام الحاسبة' : 'Calculator Help Guide';
-    helpButton.textContent = arabic ? '؟ دليل الاستخدام' : '? Help Guide';
-  };
-  helpButton.addEventListener('click', () => { refreshHelpLanguage(); helpDialog.hidden = false; });
-  closeButton.addEventListener('click', () => { helpDialog.hidden = true; });
-  helpDialog.addEventListener('click', event => { if (event.target === helpDialog) helpDialog.hidden = true; });
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') helpDialog.hidden = true; });
-
   const tips = {
     customer: 'Customer tenure determines which package cap applies.',
     segment: 'Customer segment may affect the applicable device cap.',
