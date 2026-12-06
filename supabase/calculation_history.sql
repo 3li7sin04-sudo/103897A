@@ -31,8 +31,8 @@ create index if not exists calculation_history_user_created_idx
 
 alter table public.calculation_history enable row level security;
 
-revoke all on public.calculation_history from anon;
-grant select, insert, delete on public.calculation_history to authenticated;
+revoke all on table public.calculation_history from anon, authenticated;
+grant select, insert, delete on table public.calculation_history to authenticated;
 
 drop policy if exists "Staff can view their own calculation history" on public.calculation_history;
 create policy "Staff can view their own calculation history"
