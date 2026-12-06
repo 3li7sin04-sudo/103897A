@@ -1415,6 +1415,47 @@ function getBundlesForSelectedPackage() {
     price: price
   }));
 }
+const DEVICE_IMAGE_CATALOG = [
+  {
+    match: /iPhone\\s*Duo/i,
+    name: 'iPhone Duo',
+    image: 'https://www.apple.com/v/iphone/home/ck/images/overview/consider_modals/design/modal_like__gayxh8m161ay_large.jpg'
+  },
+  {
+    match: /iPhone\\s*18\\s*Pro\\s*Max/i,
+    name: 'iPhone 18 Pro Max',
+    image: 'https://www.telia.fi/yrityksille/kauppa/_assets/Products/Devices/Product/Apple/iPhone%2018%20Pro%20Max/apple-iphone-18-pro-max-burgundy-01.png'
+  },
+  {
+    match: /iPhone\\s*18\\s*Pro/i,
+    name: 'iPhone 18 Pro',
+    image: 'https://www.apple.com/v/iphone/home/ck/images/overview/priority-router/hero_iphone_18_pro__cybfx8phkvu6_large.jpg'
+  }
+];
+
+function updateDevicePreview(bundleName = '') {
+  const preview = document.getElementById('deviceImagePreview');
+  const image = document.getElementById('devicePreviewImage');
+  const name = document.getElementById('devicePreviewName');
+  if (!preview || !image || !name) return;
+
+  const product = DEVICE_IMAGE_CATALOG.find(item => item.match.test(bundleName));
+  if (!product) {
+    preview.hidden = true;
+    image.removeAttribute('src');
+    image.alt = '';
+    name.textContent = '';
+    return;
+  }
+
+  image.onerror = () => { preview.hidden = true; };
+  image.onload = () => { preview.hidden = false; };
+  image.src = product.image;
+  image.alt = product.name;
+  name.textContent = product.name;
+  preview.hidden = false;
+}
+
 function updateBundleFilter() {
   if (!tomSelectInstance) return;
 
@@ -1461,6 +1502,7 @@ function initTomSelect() {
       }
     },
     onChange: function(val) {
+      updateDevicePreview(val || '');
       if (val && BUNDLES_DATA[val] !== undefined) {
         elements.deviceInput.value = BUNDLES_DATA[val];
         calculateTotal();
@@ -1608,6 +1650,7 @@ function setupEventListeners() {
     if (elements.appleCharges) elements.appleCharges.checked = false;
     if (elements.regFeeCheck) elements.regFeeCheck.checked = false;
     if (tomSelectInstance) tomSelectInstance.clear(true);
+    updateDevicePreview('');
     calculateTotal();
   };
 
@@ -1629,6 +1672,7 @@ function setupEventListeners() {
 
   elements.deviceInput.addEventListener('input', () => {
     if (tomSelectInstance && tomSelectInstance.getValue()) tomSelectInstance.clear(true);
+    updateDevicePreview('');
   });
 
   [elements.sa_customer, elements.sa_package, elements.sa_risk,
