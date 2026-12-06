@@ -1162,17 +1162,30 @@ function getBundlesForSelectedPackage() {
     category = 'one-plan-plus';
   } else if (packageName.includes('one max plus') || packageName.includes('one plan max')) {
     category = 'one-plan-max';
+  } else if (packageName.includes('extra max') || packageKey === '22') {
+    category = 'extra-max';
   }
 
-  return Object.entries(BUNDLES_DATA).filter(([bundleName]) => {
+  const entries = Object.entries(BUNDLES_DATA);
+  if (category === 'extra-max') {
+    // Keep all bundles available, but put Extra Max-specific bundles first.
+    entries.sort(([nameA], [nameB]) => {
+      const aIsExtraMax = /extra\\s*max/i.test(nameA);
+      const bIsExtraMax = /extra\\s*max/i.test(nameB);
+      return Number(bIsExtraMax) - Number(aIsExtraMax);
+    });
+  }
+
+  return entries.filter(([bundleName]) => {
     const name = bundleName.toLowerCase();
     const isOnePlanPlus = name.includes('one plan plus');
     const isOnePlanMax = name.includes('one plan max') || name.includes('one max');
-    const isStaffBundle = /\bstf\b/.test(name) || name.includes('staff');
+    const isStaffBundle = /\\bstf\\b/.test(name) || name.includes('staff');
 
     if (category === 'staff') return isStaffBundle;
     if (category === 'one-plan-plus') return isOnePlanPlus;
     if (category === 'one-plan-max') return isOnePlanMax;
+    if (category === 'extra-max') return true;
     // Standard One Plan and Child packages show regular bundles only.
     return !isOnePlanPlus && !isOnePlanMax;
   }).map(([name, price]) => ({
@@ -1181,7 +1194,6 @@ function getBundlesForSelectedPackage() {
     price: price
   }));
 }
-
 function updateBundleFilter() {
   if (!tomSelectInstance) return;
 
