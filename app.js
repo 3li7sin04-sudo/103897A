@@ -724,6 +724,7 @@ const I18N = {
     segmentYouth: "Youth",
     packageLabel: "Package",
     saPackageLabel: "Standalone Package",
+    searchPackage: "Search packages...",
     riskLabel: "Risk",
     noRisk: "No Risk",
     lowRisk: "Low Risk",
@@ -804,6 +805,7 @@ const I18N = {
     segmentYouth: "الشباب (Youth)",
     packageLabel: "الباقة",
     saPackageLabel: "الباقة المستقلة",
+    searchPackage: "ابحث عن الباقات...",
     riskLabel: "نسبة المخاطرة (Risk)",
     noRisk: "بدون مخاطرة",
     lowRisk: "مخاطرة منخفضة",
@@ -903,6 +905,8 @@ const elements = {
   customer: document.getElementById('customer'),
   segment: document.getElementById('segment'),
   package: document.getElementById('package'),
+  packageSearch: document.getElementById('packageSearch'),
+  saPackageSearch: document.getElementById('saPackageSearch'),
   risk: document.getElementById('risk'),
   term: document.getElementById('term'),
   insurance: document.getElementById('insurance'),
@@ -994,6 +998,11 @@ function applyLanguage(lang) {
     if (I18N[lang] && I18N[lang][key]) {
       el.textContent = I18N[lang][key];
     }
+  });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (I18N[lang] && I18N[lang][key]) el.placeholder = I18N[lang][key];
   });
 
   if (elements.clientName) elements.clientName.placeholder = I18N[lang].clientNamePlaceholder;
@@ -1470,6 +1479,18 @@ function initTomSelect() {
   populateRemoveBundleDropdown();
 }
 
+function filterPackageOptions(selectEl, searchInput) {
+  if (!selectEl || !searchInput) return;
+  const query = searchInput.value.trim().toLocaleLowerCase();
+  Array.from(selectEl.options).forEach((option, index) => {
+    if (index === 0 || !query) {
+      option.hidden = false;
+      return;
+    }
+    option.hidden = !option.textContent.toLocaleLowerCase().includes(query);
+  });
+}
+
 function updatePackageDropdowns() {
   const pkgSelect = elements.package;
   const currentPkg = pkgSelect.value;
@@ -1509,6 +1530,8 @@ function updatePackageDropdowns() {
   });
   if (currentSaPkg) saPkgSelect.value = currentSaPkg;
 
+  filterPackageOptions(pkgSelect, elements.packageSearch);
+  filterPackageOptions(saPkgSelect, elements.saPackageSearch);
   updateAdminRemovePackageDropdown();
 }
 
@@ -1531,6 +1554,9 @@ function printQuotation() {
 }
 
 function setupEventListeners() {
+  if (elements.packageSearch) elements.packageSearch.addEventListener('input', () => filterPackageOptions(elements.package, elements.packageSearch));
+  if (elements.saPackageSearch) elements.saPackageSearch.addEventListener('input', () => filterPackageOptions(elements.sa_package, elements.saPackageSearch));
+
   elements.langToggleBtn.addEventListener('click', () => {
     applyLanguage(currentLang === 'en' ? 'ar' : 'en');
   });
