@@ -1,5 +1,5 @@
 -- Supabase schema for profiles and centrally managed calculator settings.
--- Run this entire file in the Supabase SQL Editor.
+-- Apply through the Supabase SQL Editor or the Supabase migration workflow.
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -15,22 +15,6 @@ drop policy if exists "Users can read their own profile" on public.profiles;
 create policy "Users can read their own profile"
   on public.profiles for select to authenticated
   using (auth.uid() = id);
-
-create or replace function public.is_calculator_admin()
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select exists (
-    select 1 from public.profiles
-    where id = (select auth.uid()) and role = 'admin'
-  );
-$$;
-
-revoke all on function public.is_calculator_admin() from public;
-grant execute on function public.is_calculator_admin() to authenticated;
 
 create table if not exists public.calculator_settings (
   id text primary key check (id = 'calculator'),
@@ -50,21 +34,42 @@ create policy "Calculator settings are readable"
   on public.calculator_settings for select to anon, authenticated
   using (true);
 
+-- Keep the SECURITY DEFINER helper outside the exposed public API schema.
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to authenticated;
+
+create or replace function private.is_calculator_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = (select auth.uid()) and role = 'admin'
+  );
+$$;
+
+revoke all on function private.is_calculator_admin() from public, anon;
+grant execute on function private.is_calculator_admin() to authenticated;
+
 drop policy if exists "Admins can insert calculator settings" on public.calculator_settings;
 create policy "Admins can insert calculator settings"
   on public.calculator_settings for insert to authenticated
-  with check (public.is_calculator_admin() and updated_by = (select auth.uid()));
+  with check (private.is_calculator_admin() and updated_by = (select auth.uid()));
 
 drop policy if exists "Admins can update calculator settings" on public.calculator_settings;
 create policy "Admins can update calculator settings"
   on public.calculator_settings for update to authenticated
-  using (public.is_calculator_admin())
-  with check (public.is_calculator_admin() and updated_by = (select auth.uid()));
+  using (private.is_calculator_admin())
+  with check (private.is_calculator_admin() and updated_by = (select auth.uid()));
 
 drop policy if exists "Admins can delete calculator settings" on public.calculator_settings;
 create policy "Admins can delete calculator settings"
   on public.calculator_settings for delete to authenticated
-  using (public.is_calculator_admin());
+  using (private.is_calculator_admin());
 
 -- Do not create client-side INSERT/UPDATE/DELETE policies for profile roles.
 -- Assign roles only through the SQL Editor or a trusted server-side process.
