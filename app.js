@@ -1546,14 +1546,6 @@ function setupEventListeners() {
   });
 
   elements.printQuoteBtn.addEventListener('click', printQuotation);
-  if (elements.saveHistoryBtn) elements.saveHistoryBtn.addEventListener('click', () => saveCalculationHistory('postpaid'));
-  if (elements.viewHistoryBtn) elements.viewHistoryBtn.addEventListener('click', openCalculationHistory);
-  if (elements.sa_saveHistoryBtn) elements.sa_saveHistoryBtn.addEventListener('click', () => saveCalculationHistory('standalone'));
-  if (elements.sa_viewHistoryBtn) elements.sa_viewHistoryBtn.addEventListener('click', openCalculationHistory);
-  if (elements.historyCloseBtn) elements.historyCloseBtn.addEventListener('click', () => { elements.historyDialog.hidden = true; });
-  if (elements.historyDialog) elements.historyDialog.addEventListener('click', event => {
-    if (event.target === elements.historyDialog) elements.historyDialog.hidden = true;
-  });
   if (elements.sa_printQuoteBtn) elements.sa_printQuoteBtn.addEventListener('click', printQuotation);
 
   elements.adminToggleBtn.addEventListener('click', () => {
@@ -1655,6 +1647,20 @@ function setupEventListeners() {
     });
   });
 }
+
+// Use delegated handlers so history controls still work if another optional
+// calculator initializer fails before setupEventListeners() completes.
+document.addEventListener('click', event => {
+  const button = event.target.closest('#saveHistoryBtn, #sa_saveHistoryBtn, #viewHistoryBtn, #sa_viewHistoryBtn, #historyCloseBtn');
+  if (button) {
+    if (button.id === 'saveHistoryBtn') saveCalculationHistory('postpaid');
+    else if (button.id === 'sa_saveHistoryBtn') saveCalculationHistory('standalone');
+    else if (button.id === 'viewHistoryBtn' || button.id === 'sa_viewHistoryBtn') openCalculationHistory();
+    else if (button.id === 'historyCloseBtn' && elements.historyDialog) elements.historyDialog.hidden = true;
+    return;
+  }
+  if (event.target === elements.historyDialog) elements.historyDialog.hidden = true;
+});
 
 document.addEventListener('DOMContentLoaded', () => {
   saveToLocalStorage();
