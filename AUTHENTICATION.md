@@ -68,6 +68,14 @@ Calculator settings are readable without sign-in because they contain package ca
 - Review the security advisors, backups, monitoring, and recovery process.
 - Test a staff account and an admin account before publishing. Confirm staff cannot create, edit, or delete package settings.
 
+## 7. Calculation history
+
+The `calculation_history` table stores saved Postpaid and Standalone calculation snapshots. Staff and administrators can save, view, and delete only records belonging to their own Auth user ID. Row Level Security enforces this ownership in the database.
+
+The history stores calculation inputs and financial outputs, plus the staff email and timestamp. Customer name, mobile number, and CPR/ID are deliberately excluded from history to minimize personal data retention.
+
+The table grants authenticated users only `SELECT`, `INSERT`, and `DELETE`; it has no client-side update policy. The SQL definition is maintained in `supabase/calculation_history.sql`.
+
 ## Files
 
 - `auth-config.js`: public Supabase project URL and publishable key.
