@@ -1673,3 +1673,45 @@ document.addEventListener('DOMContentLoaded', () => {
   calculateTotal();
   calculateStandaloneTotal();
 });
+
+
+document.addEventListener('DOMContentLoaded', () => {
+  const helpDialog = document.getElementById('helpGuideDialog');
+  const helpButton = document.getElementById('helpGuideBtn');
+  const closeButton = document.getElementById('helpGuideCloseBtn');
+  const refreshHelpLanguage = () => {
+    const arabic = document.documentElement.lang === 'ar';
+    document.querySelector('.help-copy-en').hidden = arabic;
+    document.querySelector('.help-copy-ar').hidden = !arabic;
+    document.getElementById('helpGuideTitle').textContent = arabic ? 'دليل استخدام الحاسبة' : 'Calculator Help Guide';
+    helpButton.textContent = arabic ? '؟ دليل الاستخدام' : '? Help Guide';
+  };
+  helpButton.addEventListener('click', () => { refreshHelpLanguage(); helpDialog.hidden = false; });
+  closeButton.addEventListener('click', () => { helpDialog.hidden = true; });
+  helpDialog.addEventListener('click', event => { if (event.target === helpDialog) helpDialog.hidden = true; });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') helpDialog.hidden = true; });
+
+  const tips = {
+    customer: 'Customer tenure determines which package cap applies.',
+    segment: 'Customer segment may affect the applicable device cap.',
+    package: 'Select the package to apply its cap and rental.',
+    risk: 'Risk category determines the number of months paid upfront.',
+    term: 'Choose the device installment period.',
+    insurance: 'The selected insurance cost is included in the monthly amount.',
+    deviceBundle: 'Search for a bundle to fill in its device price automatically.',
+    device: 'Enter the device price manually if no bundle is selected.',
+    sa_customer: 'Customer tenure determines which package cap applies.',
+    sa_package: 'Select the standalone package to apply its cap and rental.',
+    sa_risk: 'Risk category determines the upfront risk payment.',
+    sa_term: 'Choose the device installment period.',
+    sa_insurance: 'The selected insurance cost is included in the monthly amount.',
+    sa_device: 'Enter the device price in Bahraini dinars.'
+  };
+  Object.entries(tips).forEach(([id, tip]) => {
+    const field = document.getElementById(id);
+    if (!field) return;
+    field.title = tip;
+    const label = document.querySelector('label[for="' + id + '"]');
+    if (label) label.title = tip;
+  });
+});
