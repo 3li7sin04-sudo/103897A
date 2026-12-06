@@ -28,13 +28,124 @@
     messages.appendChild(item);
     messages.scrollTop = messages.scrollHeight;
   }
+  const money = id => {
+    const node = $(id);
+    return node ? node.textContent.trim() : '—';
+  };
+  const fire = el => {
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  };
+  function parseCalculation(question) {
+    const q = question.toLowerCase();
+    const isStandalone = /\bstandalone\b/.test(q);
+    const amountMatch = q.match(/(?:bd\s*)?(\d{2,4}(?:\.\d{1,3})?)/i);
+    const termMatch = q.match(/\b(12|18|24)\s*(?:months?|mos?|m)?\b/i);
+    const risk = /\b(high|مرتفع)\b/.test(q) ? (isStandalone ? '3' : '8')
+      : /\b(medium|med|متوسط)\b/.test(q) ? (isStandalone ? '2' : '4')
+      : /\b(low|منخفض)\b/.test(q) ? (isStandalone ? '1' : '2')
+      : /\b(no risk|none|بدون مخاطر)\b/.test(q) ? '0' : null;
+    const tenure = /\b(new|new customer|جديد)\b/.test(q) ? 'new'
+      : /\b(mid|6\s*(?:to|-)\s*12|متوسط المدة)\b/.test(q) ? 'mid'
+      : /\b(existing|old|12\+|existing customer|حالي)\b/.test(q) ? 'existing' : null;
+    const amount = amountMatch ? Number(amountMatch[1]) : null;
+    const term = termMatch ? termMatch[1] : null;
+    const insurance = /\b(apple care|applecare)\b/.test(q) ? 'applecare'
+      : /\b(vip)\b/.test(q) ? 'vip'
+      : /\b(international|international insurance)\b/.test(q) ? 'international'
+      : /\b(device insure|device insurance)\b/.test(q) ? 'device'
+      : /\b(no insurance|without insurance|no insure|بدون تأمين)\b/.test(q) ? '0' : '0';
+    const packageSelect = $(isStandalone ? 'sa_package' : 'package');
+    const options = packageSelect ? [...packageSelect.options].filter(o => o.value) : [];
+    let pkg = null;
+    const packageWords = q.replace(/\b(new customer|existing customer|standalone|postpaid|high|medium|med|low|no risk|risk|calculate|calculation|quote|please|months?|mos?)\b/g, ' ');
+    const numericPackage = q.match(/\b(?:bd\s*)?(10\.5|11|12\.5|15|16|18\.5|22|30|33|44|66|77|110)\b/i);
+    if (numericPackage) {
+      pkg = options.find(o => {
+        const val = String(o.value).replace(/[^\d.]/g, '');
+        return val === numericPackage[1] || o.textContent.toLowerCase().includes(numericPackage[1] + ' bd');
+      });
+    }
+    if (!pkg) {
+      const matches = options.filter(o => {
+        const label = o.textContent.toLowerCase();
+        const tokens = packageWords.split(/[^a-z0-9.]+/).filter(t => t.length > 2);
+        return tokens.length && tokens.filter(t => label.includes(t)).length >= Math.min(2, tokens.length);
+      }).sort((a,b) => b.textContent.length-a.textContent.length);
+      pkg = matches[0] || null;
+    }
+    const missing = [];
+    if (!tenure) missing.push(isArabic() ? 'نوع العميل (جديد أو حالي)' : 'customer type (new or existing)');
+    if (!pkg) missing.push(isArabic() ? 'اسم الباقة' : 'package name');
+    if (risk === null) missing.push(isArabic() ? 'فئة المخاطر' : 'risk level');
+    if (!amount || amount <= 0) missing.push(isArabic() ? 'سعر الجهاز' : 'device price');
+    if (!term) missing.push(isArabic() ? 'مدة التقسيط (12 أو 18 أو 24)' : 'term (12, 18 or 24 months)');
+    if (missing.length) {
+      return { error: isArabic()
+        ? 'لإجراء الحساب، أرسل التفاصيل التالية: ' + missing.join('، ') + '. مثال: عميل جديد، Basic BD11، مخاطر متوسطة، جهاز 450، 12 شهر.'
+        : 'To calculate, please include: ' + missing.join(', ') + '. Example: new customer, Basic BD11, medium risk, device BD450, 12 months.' };
+    }
+    return { isStandalone, tenure, pkg, risk, amount, term, insurance };
+  }
+  function calculateFromChat(question) {
+    const data = parseCalculation(question);
+    if (data.error) return data.error;
+    const prefix = data.isStandalone ? 'sa_' : '';
+    if (data.isStandalone) {
+      const tab = document.querySelector('[data-tab="standalone"]');
+      if (tab) tab.click();
+    } else {
+      const tab = document.querySelector('[data-tab="postpaid"]');
+      if (tab) tab.click();
+    }
+    const set = (id, value) => {
+      const el = $(prefix + id);
+      if (!el) return;
+      el.value = value;
+      fire(el);
+    };
+    set('customer', data.tenure);
+    set('package', data.pkg.value);
+    set('risk', data.risk);
+    set('term', data.term);
+    set('insurance', data.insurance);
+    set('device', data.amount);
+    const cap = money(prefix + 'cap');
+    const gap = money(prefix + 'gap');
+    const monthlyDevice = money(prefix + 'deviceMonthly');
+    const insuranceMonthly = money(prefix + 'insuranceAmount');
+    const riskDP = money(prefix + 'riskDP');
+    const vat = money(prefix + 'vat');
+    const insuranceVat = money(prefix + 'insuranceVat');
+    const upfront = money(prefix + 'total');
+    const monthly = money(prefix + 'monthly');
+    const monthlyRental = money(prefix + 'monthlyWithRental');
+    return (isArabic() ? 'نتيجة الحساب (تم تحديث الحاسبة أيضاً):\n' : 'Calculation result (the calculator form has also been updated):\n') +
+      (isArabic() ? 'الباقة: ' : 'Package: ') + data.pkg.textContent.trim() + '\n' +
+      (isArabic() ? 'سعر الجهاز: ' : 'Device price: ') + 'BD ' + data.amount.toFixed(3) + '\n' +
+      (isArabic() ? 'مدة التقسيط: ' : 'Term: ') + data.term + (isArabic() ? ' شهر\n' : ' months\n') +
+      (isArabic() ? 'حد الجهاز: ' : 'Device cap: ') + cap + '\n' +
+      (isArabic() ? 'المبلغ فوق الحد: ' : 'Above-cap amount: ') + gap + '\n' +
+      (isArabic() ? 'القسط الشهري للجهاز: ' : 'Device monthly: ') + monthlyDevice + '\n' +
+      (isArabic() ? 'قسط التأمين الشهري: ' : 'Insurance monthly: ') + insuranceMonthly + '\n' +
+      (isArabic() ? 'دفعة المخاطر: ' : 'Risk down payment: ') + riskDP + '\n' +
+      (isArabic() ? 'ضريبة الجهاز: ' : 'Device VAT: ') + vat + '\n' +
+      (isArabic() ? 'ضريبة التأمين المقدمة: ' : 'Upfront insurance VAT: ') + insuranceVat + '\n' +
+      (isArabic() ? 'الإجمالي المقدم: ' : 'Total upfront: ') + upfront + '\n' +
+      (isArabic() ? 'الإجمالي الشهري: ' : 'Total monthly: ') + monthly + '\n' +
+      (isArabic() ? 'الإجمالي الشهري مع رسوم الباقة: ' : 'Monthly including package rental: ') + monthlyRental;
+  }
   function reply(question) {
     const q = question.toLowerCase();
+    const calculationIntent = /\b(calculate|calculation|quote|work out|how much|calc)\b/.test(q) ||
+      (/\b(bd\s*)?\d{2,4}(?:\.\d{1,3})?\b/.test(q) && /\b(new|existing|high|medium|low|risk|months?|standalone)\b/.test(q)) ||
+      /احسب|الحساب|كم المبلغ/.test(q);
+    if (calculationIntent) return calculateFromChat(question);
     const found = answers.find(entry => entry.keys.some(key => q.includes(key)));
     if (found) return isArabic() ? found.ar : found.en;
     return isArabic()
-      ? 'لم أجد إجابة محددة لهذا السؤال. يمكنني المساعدة في شرح الباقات وحدود الأجهزة والمخاطر والدفعات المقدمة والضريبة والتأمين ومدة الأقساط.'
-      : 'I could not find a specific answer. I can help with packages, device caps, risk categories, down payments, VAT, insurance and installment terms.';
+      ? 'لم أجد إجابة محددة لهذا السؤال. يمكنني شرح الباقات والمخاطر والضريبة والتأمين، أو إجراء حساب إذا أرسلت نوع العميل والباقة والمخاطر وسعر الجهاز ومدة التقسيط.'
+      : 'I could not find a specific answer. I can explain packages, risk, VAT and insurance, or calculate a quote if you provide customer type, package, risk, device price and term.';
   }
   function send(question) {
     const value = String(question || '').trim();
