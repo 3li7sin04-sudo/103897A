@@ -39,7 +39,7 @@
   function parseCalculation(question) {
     const q = question.toLowerCase();
     const isStandalone = /\bstandalone\b/.test(q);
-    const amountMatch = q.match(/(?:bd\s*)?(\d{2,4}(?:\.\d{1,3})?)/i);
+    const amountMatch = q.match(/(?:device|price|جهاز|سعر)\s*(?:amount\s*)?(?:bd\s*)?(\d{2,4}(?:\.\d{1,3})?)/i) || q.match(/(?:bd\s*)(\d{2,4}(?:\.\d{1,3})?)/i);
     const termMatch = q.match(/\b(12|18|24)\s*(?:months?|mos?|m)?\b/i);
     const risk = /\b(high|مرتفع)\b/.test(q) ? (isStandalone ? '3' : '8')
       : /\b(medium|med|متوسط)\b/.test(q) ? (isStandalone ? '2' : '4')
