@@ -1150,14 +1150,59 @@ function populateRemoveBundleDropdown() {
   });
 }
 
-function initTomSelect() {
-  if (!elements.deviceBundleSelect) return;
+function getBundlesForSelectedPackage() {
+  const selectedPackage = findPkg(elements.package.value, 'postpaid');
+  const packageName = String(selectedPackage?.label || '').toLowerCase();
+  const packageKey = String(selectedPackage?.key || '').toLowerCase();
 
-  const options = Object.entries(BUNDLES_DATA).map(([name, price]) => ({
+  let category = 'general';
+  if (packageName.includes('staff') || packageKey === '0') {
+    category = 'staff';
+  } else if (packageName.includes('one plan plus')) {
+    category = 'one-plan-plus';
+  } else if (packageName.includes('one max plus') || packageName.includes('one plan max')) {
+    category = 'one-plan-max';
+  }
+
+  return Object.entries(BUNDLES_DATA).filter(([bundleName]) => {
+    const name = bundleName.toLowerCase();
+    const isOnePlanPlus = name.includes('one plan plus');
+    const isOnePlanMax = name.includes('one plan max') || name.includes('one max');
+    const isStaffBundle = /\\bstf\\b/.test(name) || name.includes('staff');
+
+    if (category === 'staff') return isStaffBundle;
+    if (category === 'one-plan-plus') return isOnePlanPlus;
+    if (category === 'one-plan-max') return isOnePlanMax;
+    // Standard One Plan and Child packages show regular bundles only.
+    return !isOnePlanPlus && !isOnePlanMax;
+  }).map(([name, price]) => ({
     value: name,
     text: name,
     price: price
   }));
+}
+
+function updateBundleFilter() {
+  if (!tomSelectInstance) return;
+
+  const selectedValue = tomSelectInstance.getValue();
+  const allowedOptions = getBundlesForSelectedPackage();
+  const allowedValues = new Set(allowedOptions.map(option => option.value));
+
+  if (selectedValue && !allowedValues.has(selectedValue)) {
+    tomSelectInstance.clear(true);
+    elements.deviceInput.value = '';
+  }
+
+  tomSelectInstance.clearOptions();
+  tomSelectInstance.addOptions(allowedOptions);
+  tomSelectInstance.refreshOptions(false);
+}
+
+function initTomSelect() {
+  if (!elements.deviceBundleSelect) return;
+
+  const options = getBundlesForSelectedPackage();
 
   if (tomSelectInstance) tomSelectInstance.destroy();
 
@@ -1323,6 +1368,11 @@ function setupEventListeners() {
   };
 
   if (elements.resetBtn) elements.resetBtn.addEventListener('click', handleReset);
+
+  elements.package.addEventListener('change', () => {
+    updateBundleFilter();
+    calculateTotal();
+  });
 
   [elements.customer, elements.segment, elements.package, elements.risk, elements.term,
    elements.insurance, elements.appleCharges, elements.regFeeCheck, elements.deviceInput,
