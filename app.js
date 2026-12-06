@@ -1024,6 +1024,12 @@ function formatBD(amount) {
   return `BD ${Number(amount).toFixed(2)}`;
 }
 
+function getPackageRentalFee(pkgKey) {
+  if (!pkgKey || pkgKey === '0') return 0;
+  const match = String(pkgKey).match(/(\d+(?:\.\d+)?)/);
+  return match ? Number(match[1]) : 0;
+}
+
 function findPkg(pkgKey, type = 'postpaid') {
   const list = type === 'postpaid' ? PKG_CAPS : SA_PKG_CAPS;
   return list.find(p => p.key === pkgKey);
@@ -1038,7 +1044,7 @@ function calculateTotal() {
   const segment = elements.segment ? elements.segment.value : 'mass';
   const selectedPkgKey = elements.package.value;
   
-  const packageRentalFee = selectedPkgKey === '0' ? 0 : (selectedPkgKey ? (parseFloat(selectedPkgKey) || 0) : 0);
+  const packageRentalFee = getPackageRentalFee(selectedPkgKey);
   const insuranceType = elements.insurance.value;
   const addAppleCharges = elements.appleCharges ? elements.appleCharges.checked : false;
   const addRegFee = elements.regFeeCheck ? elements.regFeeCheck.checked : false;
@@ -1080,7 +1086,7 @@ function calculateStandaloneTotal() {
   const riskMonths = Number(elements.sa_risk.value);
   const tenure = elements.sa_customer.value;
   const selectedPkgKey = elements.sa_package.value;
-  const packageRentalFee = selectedPkgKey ? (parseFloat(selectedPkgKey) || 0) : 0;
+  const packageRentalFee = getPackageRentalFee(selectedPkgKey);
   const insuranceType = elements.sa_insurance.value;
   const addRegFee = elements.sa_regFeeCheck ? elements.sa_regFeeCheck.checked : false;
 
