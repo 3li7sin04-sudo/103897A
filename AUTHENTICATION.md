@@ -12,7 +12,7 @@ The anon/publishable key is intended for browser use. **Never place a `service_r
 
 ## 2. Create the profile table
 
-Run `supabase/schema.sql` in the Supabase SQL Editor. It creates a profile table with `admin` and `staff` roles and allows each authenticated user to read only their own profile.
+Run `supabase/schema.sql` in the Supabase SQL Editor. It creates the `profiles` table, a `calculator_settings` table, and Row Level Security policies. Calculator settings can be read by staff, but only users whose profile role is `admin` can insert, update, or delete them.
 
 ## 3. Create accounts and assign roles
 
@@ -47,4 +47,5 @@ MFA is not configured by this initial integration. Enable and enforce Supabase M
 
 - `auth-config.js`: public Supabase project settings placeholders.
 - `auth.js`: sign-in, session handling, and admin-role gate.
-- `supabase/schema.sql`: profile table and RLS policy.
+- `secure-admin-data.js`: central settings load and admin-only write operations.
+- `supabase/schema.sql`: profile/settings tables and RLS policies.
