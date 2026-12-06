@@ -404,6 +404,32 @@
     </section>
   </div>
 
+
+  <!-- Built-in calculator help chatbot -->
+  <div id="calculatorChatbot" class="chatbot" aria-live="polite">
+    <section id="chatbotPanel" class="chatbot-panel" aria-label="Calculator Assistant" hidden>
+      <header class="chatbot-header">
+        <div><strong id="chatbotTitle">Batelco Calculator Assistant</strong><small id="chatbotSubtitle">Help with packages, risk, VAT and installments</small></div>
+        <button type="button" id="chatbotClose" aria-label="Close chat">×</button>
+      </header>
+      <div id="chatbotMessages" class="chatbot-messages" role="log" aria-live="polite"></div>
+      <div class="chatbot-quick" id="chatbotQuick">
+        <button type="button" data-question="How is the down payment calculated?">Down payment</button>
+        <button type="button" data-question="How is VAT calculated?">VAT</button>
+        <button type="button" data-question="How does the device cap work?">Device cap</button>
+        <button type="button" data-question="Explain insurance plans">Insurance</button>
+      </div>
+      <form id="chatbotForm" class="chatbot-form">
+        <input id="chatbotInput" type="text" autocomplete="off" placeholder="Ask about the calculator..." aria-label="Ask a question">
+        <button type="submit" aria-label="Send message">Send</button>
+      </form>
+    </section>
+    <button type="button" id="chatbotToggle" class="chatbot-toggle" aria-expanded="false" aria-controls="chatbotPanel">
+      <span aria-hidden="true">💬</span><span>Help</span>
+    </button>
+  </div>
+
+  <script src="chatbot.js?v=20261206-1"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
   <script src="app.js?v=20261206-2"></script>
