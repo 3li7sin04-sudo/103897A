@@ -205,6 +205,8 @@
             <!-- Bottom Action Bar (Postpaid) -->
             <div class="bottom-action-bar">
               <button type="button" id="resetBtn" class="action-btn-reset" data-i18n="resetBtn">Reset</button>
+              <button type="button" id="saveHistoryBtn" class="action-btn-print" data-i18n="saveCalcBtn">Save Calculation</button>
+              <button type="button" id="viewHistoryBtn" class="action-btn-reset" data-i18n="viewHistoryBtn">View History</button>
               <button type="button" id="printQuoteBtn" class="action-btn-print" data-i18n="printBtn">Generate Quotation</button>
             </div>
           </div>
@@ -319,6 +321,8 @@
             <!-- Bottom Action Bar (Standalone) -->
             <div class="bottom-action-bar">
               <button type="button" id="sa_resetBtn" class="action-btn-reset" data-i18n="resetBtn">Reset</button>
+              <button type="button" id="sa_saveHistoryBtn" class="action-btn-print" data-i18n="saveCalcBtn">Save Calculation</button>
+              <button type="button" id="sa_viewHistoryBtn" class="action-btn-reset" data-i18n="viewHistoryBtn">View History</button>
               <button type="button" id="sa_printQuoteBtn" class="action-btn-print" data-i18n="printBtn">Generate Quotation</button>
             </div>
           </div>
@@ -381,6 +385,17 @@
         <button type="submit" id="authSubmitBtn">Sign in</button>\n        <button type="button" id="authModeToggle" class="auth-secondary">New staff member? Create an account</button>
       </form>
       <button type="button" id="authSignOutBtn" class="auth-secondary" hidden>Sign out</button>
+    </section>
+  </div>
+
+  <div id="historyDialog" class="history-backdrop" hidden>
+    <section class="history-dialog" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+      <div class="history-dialog-header">
+        <h2 id="historyTitle" data-i18n="historyTitle">Calculation History</h2>
+        <button type="button" id="historyCloseBtn" class="history-close" data-i18n="historyClose">Close</button>
+      </div>
+      <p id="historyMessage" class="history-message" aria-live="polite"></p>
+      <div id="historyList" class="history-list"></div>
     </section>
   </div>
 
