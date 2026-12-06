@@ -8,7 +8,7 @@ create table if not exists public.profiles (
 );
 
 alter table public.profiles enable row level security;
-revoke all on table public.profiles from anon;
+revoke all on table public.profiles from anon, authenticated;
 grant select on public.profiles to authenticated;
 
 drop policy if exists "Users can read their own profile" on public.profiles;
