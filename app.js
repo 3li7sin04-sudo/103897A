@@ -1168,7 +1168,7 @@ function getBundlesForSelectedPackage() {
     const name = bundleName.toLowerCase();
     const isOnePlanPlus = name.includes('one plan plus');
     const isOnePlanMax = name.includes('one plan max') || name.includes('one max');
-    const isStaffBundle = /\\bstf\\b/.test(name) || name.includes('staff');
+    const isStaffBundle = /\bstf\b/.test(name) || name.includes('staff');
 
     if (category === 'staff') return isStaffBundle;
     if (category === 'one-plan-plus') return isOnePlanPlus;
