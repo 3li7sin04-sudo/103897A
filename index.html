@@ -15,6 +15,7 @@
       <div class="header-row">
         <h1 data-i18n="appTitle">Batelco Device Calculator</h1>
         <div class="header-actions">
+          <button type="button" id="helpGuideBtn" class="help-guide-btn">? Help Guide</button>
           <button type="button" id="langToggleBtn" class="lang-toggle-btn">العربية</button>
           <button type="button" id="adminToggleBtn" class="admin-toggle-btn">⚙️ <span data-i18n="adminControl">Admin Control</span></button>
         </div>
@@ -370,6 +371,52 @@
     </div>
   </main>
 
+
+
+  <div id="helpGuideDialog" class="help-backdrop" hidden>
+    <section class="help-dialog" role="dialog" aria-modal="true" aria-labelledby="helpGuideTitle">
+      <div class="help-dialog-header">
+        <h2 id="helpGuideTitle">Calculator Help Guide</h2>
+        <button type="button" id="helpGuideCloseBtn" class="help-close" aria-label="Close">×</button>
+      </div>
+      <div class="help-copy help-copy-en">
+        <h3>How to use the calculator</h3>
+        <ol>
+          <li>Choose Postpaid or Standalone.</li>
+          <li>Select customer tenure and the relevant package.</li>
+          <li>Choose the risk category, installment term and insurance plan.</li>
+          <li>For Postpaid, select a device bundle or enter the device amount manually.</li>
+          <li>Review the upfront and monthly totals. Select Show Details for the calculation breakdown.</li>
+          <li>Use Save Calculation, View History or Generate Quotation as needed.</li>
+        </ol>
+        <h3>Important notes</h3>
+        <ul>
+          <li>Package caps and risk rules affect the upfront amount.</li>
+          <li>If the device price exceeds the applicable cap, the excess is added to the upfront amount.</li>
+          <li>Insurance cost is included in the monthly amount according to the selected plan and term.</li>
+          <li>Optional customer information appears on the printed quotation.</li>
+        </ul>
+      </div>
+      <div class="help-copy help-copy-ar" lang="ar" dir="rtl" hidden>
+        <h3>طريقة استخدام الحاسبة</h3>
+        <ol>
+          <li>اختر آجل الدفع (Postpaid) أو الباقات المستقلة (Standalone).</li>
+          <li>حدد مدة اشتراك العميل والباقة المناسبة.</li>
+          <li>اختر فئة المخاطرة ومدة التقسيط وخطة التأمين.</li>
+          <li>في قسم آجل الدفع، اختر حزمة الجهاز أو أدخل سعر الجهاز يدويًا.</li>
+          <li>راجع إجمالي الدفعة المقدمة والقسط الشهري. اضغط على إظهار التفاصيل لعرض تفاصيل الحساب.</li>
+          <li>استخدم حفظ العملية أو سجل العمليات أو إنشاء عرض سعر للطباعة.</li>
+        </ol>
+        <h3>ملاحظات مهمة</h3>
+        <ul>
+          <li>تؤثر حدود الباقة وفئة المخاطرة على مبلغ الدفعة المقدمة.</li>
+          <li>إذا تجاوز سعر الجهاز الحد المسموح للباقة، تتم إضافة المبلغ الزائد إلى الدفعة المقدمة.</li>
+          <li>تُضاف تكلفة التأمين إلى المبلغ الشهري حسب الخطة والمدة المحددتين.</li>
+          <li>تظهر بيانات العميل الاختيارية في عرض السعر المطبوع.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
 
   <!-- Authentication dialog: admin access is granted only after Supabase verifies the account role. -->
   <div id="authDialog" class="auth-backdrop" hidden>
