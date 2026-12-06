@@ -738,7 +738,7 @@ const I18N = {
     insDevice: "Device Insure",
     insInt: "Device Insure International",
     insVip: "Device Insure VIP",
-    insAppleCare: "Apple Care Protect+ (BD 5.060/month incl. VAT)",
+    insAppleCare: "Apple Care Protect+ (term-based monthly installment incl. VAT)",
     bundleLabel: "Device Bundle",
     searchBundle: "Search bundle...",
     deviceAmountLabel: "Device Amount (BD)",
@@ -807,7 +807,7 @@ const I18N = {
     insDevice: "تأمين الجهاز",
     insInt: "تأمين الجهاز الدولي",
     insVip: "تأمين الجهاز VIP",
-    insAppleCare: "Apple Care Protect+ (5.060 د.ب شهرياً شامل الضريبة)",
+    insAppleCare: "Apple Care Protect+ (قسط شهري حسب مدة العقد شامل الضريبة)",
     bundleLabel: "حزمة الجهاز",
     searchBundle: "ابحث عن حزمة...",
     deviceAmountLabel: "مبلغ الجهاز (د.ب)",
@@ -867,10 +867,13 @@ const INSURANCE_MONTHLY_RATES = {
   device: 3.25,
   international: 4.25,
   vip: 5.25,
-  // BD 4.600 + 10% VAT (BD 0.460) = BD 5.060 monthly.
-  // VAT is included in the monthly installment and is not charged upfront.
-  applecare: 5.06
+  applecare: { 12: 10.12, 18: 6.7466666667, 24: 5.06 }
 };
+
+function getInsuranceMonthlyRate(insuranceType, termVal) {
+  const rate = INSURANCE_MONTHLY_RATES[insuranceType];
+  return rate && typeof rate === "object" ? (rate[termVal] || 0) : (rate || 0);
+}
 
 let tomSelectInstance = null;
 
@@ -1062,7 +1065,7 @@ function calculateTotal() {
   let insuranceMonthly = 0;
   if (insuranceType !== '0') {
     if (INSURANCE_VAT_PLANS[insuranceType]) insuranceVat = INSURANCE_VAT_PLANS[insuranceType][termVal] || 0;
-    if (INSURANCE_MONTHLY_RATES[insuranceType]) insuranceMonthly = INSURANCE_MONTHLY_RATES[insuranceType];
+    insuranceMonthly = getInsuranceMonthlyRate(insuranceType, termVal);
   }
 
   const amountToFinance = selectedPkgKey ? Math.min(deviceVal, cap) : deviceVal;
