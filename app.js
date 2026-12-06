@@ -1,3 +1,24 @@
+
+const THEME_STORAGE_KEY = 'batelco_theme_v1';
+
+function applyTheme(theme) {
+  const selectedTheme = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', selectedTheme);
+  const button = document.getElementById('themeToggleBtn');
+  if (button) {
+    const lightMode = selectedTheme === 'light';
+    button.textContent = lightMode ? '🌙 Dark mode' : '☀️ Light mode';
+    button.setAttribute('aria-label', lightMode ? 'Switch to dark mode' : 'Switch to light mode');
+    button.title = lightMode ? 'Switch to dark mode' : 'Switch to light mode';
+  }
+  try { localStorage.setItem(THEME_STORAGE_KEY, selectedTheme); } catch (_) {}
+}
+
+try {
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
+  document.documentElement.setAttribute('data-theme', savedTheme === 'light' ? 'light' : 'dark');
+} catch (_) {}
+
 // --- Persistent Storage Helpers ---
 const STORAGE_KEYS = {
   postpaid: 'batelco_postpaid_pkgs_v4',
@@ -1700,3 +1721,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (label) label.title = tip;
   });
 });
+
+document.addEventListener('DOMContentLoaded', () => {
+  const themeButton = document.getElementById('themeToggleBtn');
+  let currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+  applyTheme(currentTheme);
+  if (themeButton) {
+    themeButton.addEventListener('click', () => {
+      currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      applyTheme(currentTheme);
+    });
+  }
+});
+
