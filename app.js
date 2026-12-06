@@ -1439,7 +1439,9 @@ function updateDevicePreview(bundleName = '') {
   const name = document.getElementById('devicePreviewName');
   if (!preview || !image || !name) return;
 
-  const product = DEVICE_IMAGE_CATALOG.find(item => item.match.test(bundleName));
+  // TomSelect may pass an empty value during its refresh cycle.
+  const selectedName = String(bundleName || tomSelectInstance?.getValue?.() || '');
+  const product = DEVICE_IMAGE_CATALOG.find(item => item.match.test(selectedName));
   if (!product) {
     preview.hidden = true;
     image.removeAttribute('src');
@@ -1448,12 +1450,21 @@ function updateDevicePreview(bundleName = '') {
     return;
   }
 
-  image.onerror = () => { preview.hidden = true; };
-  image.onload = () => { preview.hidden = false; };
-  image.src = product.image;
+  // Keep the preview area visible while the image loads; do not hide it
+  // if a third-party image host temporarily fails.
+  preview.hidden = false;
+  image.loading = 'eager';
+  image.onerror = () => {
+    image.removeAttribute('src');
+    name.textContent = product.name + ' (image could not load)';
+  };
+  image.onload = () => {
+    preview.hidden = false;
+    name.textContent = product.name;
+  };
   image.alt = product.name;
   name.textContent = product.name;
-  preview.hidden = false;
+  if (image.src !== product.image) image.src = product.image;
 }
 
 function updateBundleFilter() {
@@ -1503,12 +1514,21 @@ function initTomSelect() {
       }
     },
     onChange: function(val) {
-      updateDevicePreview(val || '');
+      updateDevicePreview(val || this.getValue() || '');
       if (val && BUNDLES_DATA[val] !== undefined) {
         elements.deviceInput.value = BUNDLES_DATA[val];
         calculateTotal();
       }
+    },
+    onItemAdd: function(value) {
+      updateDevicePreview(value || this.getValue() || '');
     }
+  });
+
+  // Also listen to the underlying select in case a browser/plugin change
+  // bypasses the TomSelect callback.
+  elements.deviceBundleSelect.addEventListener('change', function() {
+    updateDevicePreview(this.value || tomSelectInstance?.getValue?.() || '');
   });
 
   populateRemoveBundleDropdown();
