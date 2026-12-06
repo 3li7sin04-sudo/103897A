@@ -949,3 +949,13 @@ input:focus, select:focus {
 @media print {
   .history-backdrop, .bottom-action-bar { display: none !important; }
 }
+
+
+/* Searchable package selectors */
+.package-search {
+  margin: 0 0 7px;
+  min-height: 38px;
+  background-color: #151b2e;
+}
+.package-search::placeholder { color: var(--text-muted); opacity: .9; }
+.package-search:focus { border-color: var(--red); }
