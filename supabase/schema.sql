@@ -73,3 +73,33 @@ create policy "Admins can delete calculator settings"
 
 -- Do not create client-side INSERT/UPDATE/DELETE policies for profile roles.
 -- Assign roles only through the SQL Editor or a trusted server-side process.
+
+
+-- Restrict new registrations to six-digit Batelco email addresses.
+-- New matching users receive the staff role automatically. Existing roles
+-- (including the initial administrator) are never overwritten.
+create or replace function private.handle_batelco_auth_signup()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.email is null or lower(new.email) !~ '^[0-9]{6}@btc\\.com\\.bh$' then
+    raise exception 'Only six-digit @btc.com.bh email addresses may register.';
+  end if;
+
+  insert into public.profiles (id, role)
+  values (new.id, 'staff')
+  on conflict (id) do nothing;
+
+  return new;
+end;
+$$;
+
+revoke all on function private.handle_batelco_auth_signup() from public, anon, authenticated;
+
+drop trigger if exists on_batelco_auth_user_created on auth.users;
+create trigger on_batelco_auth_user_created
+  after insert on auth.users
+  for each row execute function private.handle_batelco_auth_signup();
