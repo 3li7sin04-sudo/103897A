@@ -363,14 +363,14 @@
   <div id="authDialog" class="auth-backdrop" hidden>
     <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
       <button type="button" id="authCloseBtn" class="auth-close" aria-label="Close">×</button>
-      <h2 id="authTitle">Administrator sign in</h2>
+      <h2 id="authTitle">Batelco account sign in</h2>
       <p id="authMessage" class="auth-message">Sign in with an authorized staff account.</p>
       <form id="authForm">
         <label for="authEmail">Email</label>
         <input id="authEmail" name="email" type="email" autocomplete="username" required>
         <label for="authPassword">Password</label>
         <input id="authPassword" name="password" type="password" autocomplete="current-password" required>
-        <button type="submit" id="authSubmitBtn">Sign in</button>
+        <button type="submit" id="authSubmitBtn">Sign in</button>\n        <button type="button" id="authModeToggle" class="auth-secondary">New staff member? Create an account</button>
       </form>
       <button type="button" id="authSignOutBtn" class="auth-secondary" hidden>Sign out</button>
     </section>
