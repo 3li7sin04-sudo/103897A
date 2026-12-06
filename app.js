@@ -738,6 +738,7 @@ const I18N = {
     insDevice: "Device Insure",
     insInt: "Device Insure International",
     insVip: "Device Insure VIP",
+    insAppleCare: "Apple Care Protect+ (BD 5.060/month incl. VAT)",
     bundleLabel: "Device Bundle",
     searchBundle: "Search bundle...",
     deviceAmountLabel: "Device Amount (BD)",
@@ -806,6 +807,7 @@ const I18N = {
     insDevice: "تأمين الجهاز",
     insInt: "تأمين الجهاز الدولي",
     insVip: "تأمين الجهاز VIP",
+    insAppleCare: "Apple Care Protect+ (5.060 د.ب شهرياً شامل الضريبة)",
     bundleLabel: "حزمة الجهاز",
     searchBundle: "ابحث عن حزمة...",
     deviceAmountLabel: "مبلغ الجهاز (د.ب)",
@@ -857,13 +859,17 @@ function saveToLocalStorage() {
 const INSURANCE_VAT_PLANS = {
   device: { 12: 3.90, 18: 5.85, 24: 7.80 },
   international: { 12: 5.10, 18: 7.65, 24: 10.20 },
-  vip: { 12: 6.30, 18: 9.45, 24: 12.60 }
+  vip: { 12: 6.30, 18: 9.45, 24: 12.60 },
+  applecare: { 12: 0, 18: 0, 24: 0 }
 };
 
 const INSURANCE_MONTHLY_RATES = {
   device: 3.25,
   international: 4.25,
-  vip: 5.25
+  vip: 5.25,
+  // BD 4.600 + 10% VAT (BD 0.460) = BD 5.060 monthly.
+  // VAT is included in the monthly installment and is not charged upfront.
+  applecare: 5.06
 };
 
 let tomSelectInstance = null;
