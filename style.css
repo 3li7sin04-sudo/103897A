@@ -958,7 +958,6 @@ input:focus, select:focus {
 .results-section { overflow-wrap:anywhere; }
 .total { min-width:0; }
 .total span:last-child { text-align:end; font-variant-numeric:tabular-nums; }
-.help-dialog-header h2 { margin:0 0 12px; }
 @media (max-width:1024px) {
   .container { width:100%; max-width:100%; padding:12px; }
   .horizontal-layout { grid-template-columns:minmax(0,1fr); gap:16px; }
@@ -1000,4 +999,3 @@ input:focus, select:focus {
 @media (hover:none) {
   .tab-btn, .bottom-action-bar button { min-height:44px; }
 }
-@media print { .help-backdrop, 
