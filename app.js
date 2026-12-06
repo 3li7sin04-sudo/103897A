@@ -832,10 +832,11 @@ const I18N = {
 };
 
 let currentLang = localStorage.getItem(STORAGE_KEYS.lang) || 'en';
-let PKG_CAPS = JSON.parse(localStorage.getItem(STORAGE_KEYS.postpaid)) || DEFAULT_PKG_CAPS;
-let SA_PKG_CAPS = JSON.parse(localStorage.getItem(STORAGE_KEYS.standalone)) || DEFAULT_SA_PKG_CAPS;
-let BUNDLES_DATA = JSON.parse(localStorage.getItem(STORAGE_KEYS.bundles)) || DEFAULT_BUNDLES;
-localStorage.setItem(STORAGE_KEYS.bundles, JSON.stringify(BUNDLES_DATA));
+// Package caps and bundles are loaded from Supabase by secure-admin-data.js.
+// Local Storage is deliberately not used as the source of truth for business settings.
+let PKG_CAPS = DEFAULT_PKG_CAPS;
+let SA_PKG_CAPS = DEFAULT_SA_PKG_CAPS;
+let BUNDLES_DATA = DEFAULT_BUNDLES;
 
 function fixInfinity(list) {
   return list.map(p => ({
@@ -849,9 +850,7 @@ PKG_CAPS = fixInfinity(PKG_CAPS);
 SA_PKG_CAPS = fixInfinity(SA_PKG_CAPS);
 
 function saveToLocalStorage() {
-  localStorage.setItem(STORAGE_KEYS.postpaid, JSON.stringify(PKG_CAPS));
-  localStorage.setItem(STORAGE_KEYS.standalone, JSON.stringify(SA_PKG_CAPS));
-  localStorage.setItem(STORAGE_KEYS.bundles, JSON.stringify(BUNDLES_DATA));
+  // Only the language preference is local. Package and bundle data are stored in Supabase.
   localStorage.setItem(STORAGE_KEYS.lang, currentLang);
 }
 
