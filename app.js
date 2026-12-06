@@ -1417,19 +1417,19 @@ function getBundlesForSelectedPackage() {
 }
 const DEVICE_IMAGE_CATALOG = [
   {
-    match: /iPhone\\s*Duo/i,
+    match: /iPhone\s*Duo/i,
     name: 'iPhone Duo',
     image: 'https://www.apple.com/v/iphone/home/ck/images/overview/consider_modals/design/modal_like__gayxh8m161ay_large.jpg'
   },
   {
-    match: /iPhone\\s*18\\s*Pro\\s*Max/i,
+    match: /iPhone\s*18\s*Pro\s*Max/i,
     name: 'iPhone 18 Pro Max',
     image: 'https://www.telia.fi/yrityksille/kauppa/_assets/Products/Devices/Product/Apple/iPhone%2018%20Pro%20Max/apple-iphone-18-pro-max-burgundy-01.png'
   },
   {
-    match: /iPhone\\s*18\\s*Pro/i,
+    match: /iPhone\s*18\s*Pro/i,
     name: 'iPhone 18 Pro',
-    image: 'https://www.apple.com/v/iphone/home/ck/images/overview/priority-router/hero_iphone_18_pro__cybfx8phkvu6_large.jpg'
+    image: 'https://dtdl-static-natco.eshop.yo-digital.com/resize-image?f=assets%2Fde%2F305140314816651_apple-iphone-18-pro.webp'
   }
 ];
 
@@ -1466,6 +1466,7 @@ function updateBundleFilter() {
   if (selectedValue && !allowedValues.has(selectedValue)) {
     tomSelectInstance.clear(true);
     elements.deviceInput.value = '';
+    updateDevicePreview('');
   }
 
   tomSelectInstance.clearOptions();
