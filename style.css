@@ -999,3 +999,36 @@ input:focus, select:focus {
 @media (hover:none) {
   .tab-btn, .bottom-action-bar button { min-height:44px; }
 }
+
+
+/* Selected device image preview */
+.device-image-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  min-height: 112px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: rgba(15, 23, 42, .38);
+}
+.device-image-preview[hidden] { display: none !important; }
+.device-image-preview img {
+  display: block;
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+  flex: 0 0 104px;
+  border-radius: 6px;
+  background: #fff;
+}
+.device-image-preview span {
+  color: var(--text-color);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .device-image-preview { min-height: 90px; padding: 8px 10px; }
+  .device-image-preview img { width: 84px; height: 84px; flex-basis: 84px; }
+}
