@@ -53,13 +53,13 @@ create policy "Calculator settings are readable"
 drop policy if exists "Admins can insert calculator settings" on public.calculator_settings;
 create policy "Admins can insert calculator settings"
   on public.calculator_settings for insert to authenticated
-  with check (public.is_calculator_admin());
+  with check (public.is_calculator_admin() and updated_by = (select auth.uid()));
 
 drop policy if exists "Admins can update calculator settings" on public.calculator_settings;
 create policy "Admins can update calculator settings"
   on public.calculator_settings for update to authenticated
   using (public.is_calculator_admin())
-  with check (public.is_calculator_admin());
+  with check (public.is_calculator_admin() and updated_by = (select auth.uid()));
 
 drop policy if exists "Admins can delete calculator settings" on public.calculator_settings;
 create policy "Admins can delete calculator settings"
