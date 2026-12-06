@@ -56,6 +56,8 @@
     client=window.supabase.createClient(config.url,config.anonKey,{
       auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
     });
+    // Shared public client; database Row Level Security is the authorization boundary.
+    window.BatelcoSupabase = client;
     client.auth.getSession().then(async({data})=>{
       if(data.session&&!(await checkUser(data.session.user)))await client.auth.signOut();
     });
@@ -71,5 +73,5 @@
     console.warn("Supabase auth is not configured. See AUTHENTICATION.md.");
   }
   hidePanel();
-  window.BatelcoAuth=Object.freeze({isAdmin:()=>adminVerified,signOut:async()=>{if(client)await client.auth.signOut();hidePanel();}});
+  window.BatelcoAuth=Object.freeze({isAdmin:()=>adminVerified,refreshAdmin:async()=>{if(!client)return false;const {data:{user}}=await client.auth.getUser();return checkUser(user);},signOut:async()=>{if(client)await client.auth.signOut();hidePanel();}});
 })();
