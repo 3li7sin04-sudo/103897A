@@ -1071,7 +1071,8 @@ function formatBD3(amount) {
 }
 
 function getPackageRentalFee(pkgKey) {
-  if (!pkgKey || pkgKey === '0') return 0;
+  // Staff and One Plan Child packages have no monthly package rental.
+  if (!pkgKey || pkgKey === '0' || pkgKey === 'child') return 0;
   const match = String(pkgKey).match(/(\d+(?:\.\d+)?)/);
   return match ? Number(match[1]) : 0;
 }
