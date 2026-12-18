@@ -118,7 +118,9 @@
         await startMfaChallenge(verified.id);
         return;
       }
-      for(const factor of factors.filter(f=>f.status!=="verified")){
+      // Only clean up an abandoned, unverified factor created by this app.
+      // Never remove unrelated authenticator factors from the user's account.
+      for(const factor of factors.filter(f=>f.status!=="verified"&&f.friendly_name==="Batelco Device Calculator")){
         const {error}=await client.auth.mfa.unenroll({factorId:factor.id});
         if(error)throw error;
       }
@@ -176,6 +178,29 @@
     });
     document.getElementById("cancelLoginMfa").addEventListener("click",async()=>{pendingChallenge=null;await client.auth.signOut();showForm();setMode("signin");notice("Sign in again to complete verification.");});
   }
+
+  // Existing signed-in administrators can enroll MFA without creating another account.
+  const securityCard=document.createElement("section");
+  securityCard.className="admin-card";
+  securityCard.style.marginBottom="16px";
+  securityCard.innerHTML="<h4>Account Security</h4><p>Optional: protect this administrator account with an authenticator app.</p><p id='adminMfaStatus' aria-live='polite'></p><button type='button' id='adminSetupMfaBtn'>Set up Authenticator App (MFA)</button>";
+  panel.insertBefore(securityCard,panel.querySelector(".admin-grid"));
+  const adminMfaButton=securityCard.querySelector("#adminSetupMfaBtn");
+  const adminMfaStatus=securityCard.querySelector("#adminMfaStatus");
+  adminMfaButton.addEventListener("click",async()=>{
+    adminMfaButton.disabled=true;
+    adminMfaStatus.textContent="Checking account security…";
+    try{
+      const {data:{user},error:userError}=await client.auth.getUser();
+      if(userError)throw userError;
+      if(!user)throw new Error("Please sign in again before setting up MFA.");
+      const role=await getRole(user);
+      if(role!=="admin")throw new Error("Only an administrator can change this security setting.");
+      await startEnrollment(user);
+    }catch(error){
+      adminMfaStatus.textContent=error.message||"Could not start MFA setup.";
+    }finally{adminMfaButton.disabled=false;}
+  });
 
   adminButton.addEventListener("click",async event=>{
     event.preventDefault();event.stopImmediatePropagation();
