@@ -8,7 +8,7 @@
   const adminButton=document.getElementById("adminToggleBtn"), panel=document.getElementById("adminPanel");
   let client=null, mode="signin", currentRole=null, accessResolver=null, pendingChallenge=null;
 
-  const BATELCO_EMAIL=/^[0-9]{6}@btc\\.com\\.bh$/i;
+  const BATELCO_EMAIL=/^[0-9]{6}@btc\.com\.bh$/i;
   const PENDING_MFA_KEY="batelco_pending_mfa_setup";
   const flow=document.createElement("div");
   flow.id="authFlowPanel";
@@ -92,7 +92,7 @@
     });
   }
   function setQrSource(img,qr){
-    if(/^data:image\\//i.test(qr))img.src=qr;
+    if(/^data:image\//i.test(qr))img.src=qr;
     else img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(qr);
   }
   async function startEnrollment(user){
@@ -135,7 +135,7 @@
   async function verifyMfaCode(){
     const input=document.getElementById("mfaCode"), msg=document.getElementById("mfaFlowMessage"), btn=document.getElementById("verifyMfaCode");
     const code=input.value.trim();
-    if(!/^\\d{6}$/.test(code)){msg.textContent="Enter the 6-digit code shown in your authenticator app.";return;}
+    if(!/^\d{6}$/.test(code)){msg.textContent="Enter the 6-digit code shown in your authenticator app.";return;}
     btn.disabled=true;msg.textContent="Verifying code…";
     try{
       const {data,error}=await client.auth.mfa.verify({factorId:pendingChallenge.factorId,challengeId:pendingChallenge.challengeId,code});
@@ -155,7 +155,7 @@
     flow.innerHTML="<h3>Two-step verification</h3><p>Enter the current 6-digit code from your authenticator app.</p><label for='mfaLoginCode'>Authenticator code</label><input id='mfaLoginCode' inputmode='numeric' autocomplete='one-time-code' maxlength='6' placeholder='000000'><p id='mfaLoginMessage' aria-live='polite'></p><button type='button' id='verifyLoginMfa'>Verify and sign in</button><button type='button' class='secondary' id='cancelLoginMfa'>Cancel</button>";
     document.getElementById("verifyLoginMfa").addEventListener("click",async()=>{
       const input=document.getElementById("mfaLoginCode"),msg=document.getElementById("mfaLoginMessage"),btn=document.getElementById("verifyLoginMfa");
-      if(!/^\\d{6}$/.test(input.value.trim())){msg.textContent="Enter the 6-digit code.";return;}
+      if(!/^\d{6}$/.test(input.value.trim())){msg.textContent="Enter the 6-digit code.";return;}
       btn.disabled=true;msg.textContent="Verifying…";
       try{
         const {error}=await client.auth.mfa.verify({factorId:pendingChallenge.factorId,challengeId:pendingChallenge.challengeId,code:input.value.trim()});
@@ -225,7 +225,7 @@
   dialog.addEventListener("click",event=>{if(event.target===dialog)closeDialog();});
 
   const config=window.BATELCO_SUPABASE_CONFIG||{};
-  const configured=/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/i.test(config.url||"")&&typeof config.anonKey==="string"&&config.anonKey.length>20&&!config.anonKey.includes("YOUR_");
+  const configured=/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(config.url||"")&&typeof config.anonKey==="string"&&config.anonKey.length>20&&!config.anonKey.includes("YOUR_");
   if(window.supabase?.createClient&&configured){
     client=window.supabase.createClient(config.url,config.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     window.BatelcoSupabase=client;
