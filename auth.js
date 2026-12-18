@@ -55,7 +55,17 @@
     return data?.role||null;
   }
   async function refreshRole(user){
-    currentRole=await getRole(user);
+    const role=await getRole(user);
+    if(role==="admin"||role==="staff"){
+      const {data:factors,error}=await client.auth.mfa.listFactors();
+      if(error){currentRole=null;hidePanel();return null;}
+      const hasVerifiedTotp=(factors?.totp||[]).some(f=>f.status==="verified");
+      if(hasVerifiedTotp){
+        const {data:assurance,error:assuranceError}=await client.auth.mfa.getAuthenticatorAssuranceLevel();
+        if(assuranceError||assurance?.currentLevel!=="aal2"){currentRole=null;hidePanel();return null;}
+      }
+    }
+    currentRole=role;
     if(currentRole!=="admin")hidePanel();
     return currentRole;
   }
@@ -207,7 +217,8 @@
         const {data,error}=await client.auth.signInWithPassword({email:address,password:password.value});
         if(error)throw error;
         password.value="";
-        const role=await refreshRole(data.user);
+        const role=await getRole(data.user);
+        currentRole=null;hidePanel();
         if(role!=="staff"&&role!=="admin"){await client.auth.signOut();throw new Error("This account has no staff or administrator role. Contact the system owner.");}
         const {data:factorData,error:factorError}=await client.auth.mfa.listFactors();
         if(factorError)throw factorError;
