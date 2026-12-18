@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Batelco Device Calculator | Staff Feedback</title>
+<style>
+:root{color-scheme:light;--navy:#20283d;--muted:#62697a;--red:#c80d3b;--paper:#fff;--line:#e3e6ed;--bg:#f4f5f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--navy);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--red);font-weight:650;text-decoration-thickness:1px;text-underline-offset:3px}header{border-top:5px solid var(--red);background:white;border-bottom:1px solid var(--line)}.top{max-width:820px;margin:auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:800;letter-spacing:-.035em;font-size:1.05rem}.brand span{color:var(--red)}.quiet{font-size:.82rem;color:var(--muted)}main{max-width:820px;margin:32px auto 48px;padding:0 18px}.panel{padding:30px;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 32px #20283d0a}.eyebrow{font-size:.73rem;font-weight:750;text-transform:uppercase;letter-spacing:.1em;color:var(--red);margin-bottom:8px}h1{font-size:clamp(1.7rem,4vw,2.3rem);line-height:1.17;letter-spacing:-.045em;margin:0 0 12px}h2{font-size:1.18rem;margin:0 0 12px}p{margin:0 0 15px}.muted{color:var(--muted)}.small{font-size:.9rem}fieldset{border:none;margin:0;padding:22px 0;border-top:1px solid var(--line);min-width:0}legend{float:left;width:100%;font-weight:700;margin-bottom:10px}legend+*{clear:both}.ratings{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.choice{cursor:pointer;position:relative;display:block}.choice input{position:absolute;opacity:0;width:1px;height:1px}.choice span{display:flex;min-height:48px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:9px;font-weight:700;background:var(--bg)}.choice input:checked+span{border-color:var(--red);background:#fff0f4;color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}.choice input:focus-visible+span{outline:3px solid #477aed;outline-offset:2px}.scale-ends{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-top:7px}.field{display:block;margin-top:12px;font-weight:650}.field input,.field select,.field textarea,input.code{font:inherit;display:block;width:100%;margin:6px 0 0;color:var(--navy);padding:12px;border:1px solid #cbd0da;border-radius:9px;background:white}.field textarea{resize:vertical;min-height:90px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}.checkbox{display:flex;align-items:flex-start;gap:10px;font-size:.94rem;margin:14px 0}.checkbox input{margin-top:5px;accent-color:var(--red);min-width:18px;min-height:18px}button{font:inherit;font-weight:750;border:0;border-radius:10px;background:var(--red);color:white;padding:13px 22px;cursor:pointer}button:hover{filter:brightness(.94)}button:disabled{opacity:.55;cursor:wait}.secondary{background:var(--navy)}.submit{width:100%;margin-top:10px}.notice{background:#f0f3f8;border-radius:9px;padding:12px 14px;font-size:.9rem;line-height:1.45;margin:16px 0;white-space:pre-line}.notice.error{background:#ffebee;color:#9f1031}.notice.success{background:#e7f7ee;color:#175f39}.footer{margin:18px 0;color:var(--muted);font-size:.81rem;text-align:center}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat{border:1px solid var(--line);background:var(--bg);padding:13px;border-radius:10px}.stat strong{display:block;font-size:1.45rem;line-height:1.25}.stat span{font-size:.78rem;color:var(--muted)}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--bg);white-space:nowrap}.response{padding:16px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.response h3{margin:0 0 6px;font-size:1rem}.response p{white-space:pre-wrap;margin:4px 0}.badge{display:inline-block;font-size:.8rem;color:var(--muted);margin-left:4px}[hidden]{display:none!important}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #477aed;outline-offset:2px}@media(max-width:560px){.top{padding:15px 18px}.top .quiet{display:none}main{margin-top:17px}.panel{padding:21px 17px;border-radius:13px}.twocol,.summary{grid-template-columns:1fr}.ratings{gap:5px}.choice span{min-height:44px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand"><span>Batelco</span> Device Calculator</div><span class="quiet">Industry project · Staff evaluation</span></div></header>
+<main>
+<section id="survey" class="panel">
+<div class="eyebrow">Staff evaluation</div>
+<h1>Help us improve the Device Calculator.</h1>
+<p class="muted">Please share your honest feedback based on your experience using the calculator. This voluntary survey takes about 2–3 minutes. Responses will be used for the student's industry project evaluation.</p>
+<p class="small muted">No name or staff email is requested. Please do not enter customer information, passwords, or identifying details. Your invitation permits one response.</p>
+<form id="surveyForm">
+<label id="codeLabel" class="field" hidden>Invitation code<input class="code" name="code" id="code" autocomplete="off" spellcheck="false" maxlength="36" required></label>
+<div id="questions"></div>
+<fieldset><legend>4. Approximately how long does a typical quotation take?</legend>
+<label class="field">How did you determine the times?<select name="timing_basis" id="basis" required><option value="">Select one</option><option>Measured</option><option>Estimated</option><option>Not known</option></select></label>
+<div class="twocol" id="timingFields"><label class="field">Manual quotation (minutes)<input id="manual" name="manual" type="number" inputmode="decimal" min="0.1" max="120" step="0.1" placeholder="e.g. 6.5"></label>
+<label class="field">Using calculator (seconds)<input id="calculator" name="calculator" type="number" inputmode="numeric" min="1" max="7200" step="1" placeholder="e.g. 45"></label></div>
+<p class="small muted" style="margin:8px 0 0">Enter the time for either or both methods if you know it. Select “Not known” if you cannot estimate.</p></fieldset>
+<div id="moreQuestions"></div>
+<fieldset><legend>7. Which calculator mode did you try?</legend><label class="field"><select name="modes" required><option value="">Select one</option><option>Postpaid</option><option>Standalone</option><option>Both</option><option>Not sure</option></select></label></fieldset>
+<fieldset><legend>8. What worked well?</legend><label class="field"><textarea name="strengths" maxlength="2000" placeholder="Optional feedback"></textarea></label></fieldset>
+<fieldset><legend>9. What could be improved?</legend><label class="field"><textarea name="improvements" maxlength="2000" placeholder="Optional suggestions"></textarea></label></fieldset>
+<label class="checkbox"><input name="consent" type="checkbox" required> <span>I voluntarily agree that my non-identifying responses may be used in the industry project assessment.</span></label>
+<div id="message" class="notice" role="status" aria-live="polite" hidden></div>
+<button class="submit" type="submit" id="send">Submit feedback</button>
+</form>
+<div id="thanks" role="status" hidden><h2>Thank you for your feedback.</h2><p>Your response has been saved successfully.</p><p class="muted small">You can now close this page.</p></div>
+</section>
+<section class="panel" id="results" hidden>
+<div class="eyebrow">Administrator only</div><h1>Survey responses</h1><p class="muted">Review the submitted staff feedback securely using your calculator administrator account. MFA verification is required.</p>
+<div id="accessMessage" class="notice" role="status" aria-live="polite">Checking your administrator session…</div>
+<div class="actions"><a class="quiet" href="./">Open calculator / sign in</a><button id="refresh" type="button">Refresh responses</button><button class="secondary" id="export" type="button" hidden>Export CSV</button></div>
+<div id="resultsBody" hidden>
+<div id="summary" class="summary"></div><p class="muted small" id="timeSummary"></p>
+<div class="tablewrap"><table><thead><tr><th>Response</th><th>Ease</th><th>Perceived accuracy</th><th>Time saving</th><th>Retail fit</th><th>Recommend</th><th>Manual</th><th>Calculator</th><th>Timing basis</th><th>Mode</th></tr></thead><tbody id="resultRows"></tbody></table></div>
+<h2 style="margin-top:23px">Written feedback</h2><div id="comments"></div>
+<p class="small muted">Ratings are self-reported (1–5); timings are separated by reported basis. These are not independent calculation accuracy measurements.</p>
+</div>
+</section>
+<p class="footer">Bahrain Polytechnic industry project · Staff feedback · Voluntary participation</p>
+</main>
+<script src="auth-config.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const config=window.BATELCO_SUPABASE_CONFIG||{};
+const isResults=new URLSearchParams(location.search).get("results")==="1";
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ratings=[
+ {name:"ease",title:"1. How easy was the calculator to use?",left:"Very difficult",right:"Very easy"},
+ {name:"accuracy",title:"2. How accurate did the calculator appear for the quotations you tried?",left:"Very inaccurate",right:"Very accurate",unknown:true},
+ {name:"time_saving",title:"3. How much time did it save compared with manual calculation?",left:"No time saved",right:"A great deal"},
+ {name:"retail_fit",title:"5. How well does it meet your daily Retail quotation requirements?",left:"Not at all",right:"Very well"},
+ {name:"recommend",title:"6. How likely are you to recommend it to another Retail employee?",left:"Very unlikely",right:"Very likely"}
+];
+function rating(q){
+ const fs=document.createElement("fieldset"),legend=document.createElement("legend"); legend.textContent=q.title;fs.append(legend);
+ const row=document.createElement("div");row.className="ratings";
+ for(let i=1;i<=5;i++){
+  const l=document.createElement("label");l.className="choice";
+  const inp=document.createElement("input");inp.type="radio";inp.name=q.name;inp.value=String(i);inp.required=true;inp.setAttribute("aria-label",q.name+" "+i+" of 5");
+  const sp=document.createElement("span");sp.textContent=i;l.append(inp,sp);row.append(l);
+ }
+ fs.append(row);const ends=document.createElement("div");ends.className="scale-ends";const a=document.createElement("span"),b=document.createElement("span");a.textContent=q.left;b.textContent=q.right;ends.append(a,b);fs.append(ends);
+ if(q.unknown){const l=document.createElement("label");l.className="checkbox";const inp=document.createElement("input");inp.type="radio";inp.name=q.name;inp.value="unknown";l.append(inp,document.createTextNode("Not sure / not tested enough"));fs.append(l);}
+ return fs;
+}
+function notice(el,msg,type=""){el.textContent=msg;el.className="notice"+(type?" "+type:"");el.hidden=false;}
+const fields=["submitted_at","ease","accuracy","time_saving","manual_seconds","calculator_seconds","timing_basis","retail_fit","recommend","modes","strengths","improvements"];
+let rows=[];let adminClient=null;
+function configured(){return /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(config.url||"")&&typeof config.anonKey==="string"&&config.anonKey.length>20;}
+async function sendFeedback(e){
+ e.preventDefault();
+ const fd=new FormData($("surveyForm")),code=String(fd.get("code")||"").trim(),basis=fd.get("timing_basis");
+ const manual=fd.get("manual")?Math.round(Number(fd.get("manual"))*60):null,calculator=fd.get("calculator")?Number(fd.get("calculator")):null;
+ if(!uuid.test(code)){notice($("message"),"Please use your personal invitation link or enter a valid invitation code.","error");return;}
+ if(basis!=="Not known"&&manual===null&&calculator===null){notice($("message"),"Enter at least one time estimate, or select Not known.","error");return;}
+ if(!configured()){notice($("message"),"Service unavailable. Please contact the project owner.","error");return;}
+ const payload={invite_code:code,ease:Number(fd.get("ease")),accuracy:fd.get("accuracy")==="unknown"?null:Number(fd.get("accuracy")),time_saving:Number(fd.get("time_saving")),manual_seconds:basis==="Not known"?null:manual,calculator_seconds:basis==="Not known"?null:calculator,timing_basis:basis,retail_fit:Number(fd.get("retail_fit")),recommend:Number(fd.get("recommend")),modes:fd.get("modes"),strengths:String(fd.get("strengths")||"").trim(),improvements:String(fd.get("improvements")||"").trim(),consent:fd.get("consent")==="on"};
+ const send=$("send");send.disabled=true;send.textContent="Submitting…";notice($("message"),"Saving your response…");
+ try {
+ const res=await fetch(config.url+"/rest/v1/thesis_staff_feedback",{method:"POST",headers:{"apikey":config.anonKey,"Authorization":"Bearer "+config.anonKey,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(payload)});
+ if(!res.ok){
+  const err=await res.json().catch(()=>({}));
+  if(err.code==="23505"||err.code==="23503"){notice($("message"),"This invitation is invalid or has already been used. Please contact the project owner if you need help.","error");return;}
+  notice($("message"),"Your response could not be saved. Please check the information and try again.","error");return;
+ }
+ $("surveyForm").hidden=true;$("thanks").hidden=false;window.scrollTo({top:0,behavior:"smooth"});
+ }catch{notice($("message"),"Could not connect. Please check your internet connection and try again.","error");}
+ finally{send.disabled=false;send.textContent="Submit feedback";}
+}
+function loadLibrary(){return new Promise((resolve,reject)=>{if(window.supabase){resolve();return;}let script=document.createElement("script");script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";script.onload=resolve;script.onerror=reject;document.head.append(script);});}
+function fmtTime(v){return v==null?"—":v>=60?Math.floor(v/60)+"m "+v%60+"s":v+"s";}
+function avg(key,data=rows){const list=data.map(r=>r[key]).filter(v=>typeof v==="number"&&Number.isFinite(v));return list.length?(list.reduce((a,b)=>a+b,0)/list.length).toFixed(1):"—";}
+function renderResults(){
+ $("resultsBody").hidden=false;$("export").hidden=!rows.length;
+ let sm=$("summary");sm.replaceChildren();
+ for(const [value,label] of [[rows.length+"/7","Responses collected"],[avg("ease")+"/5","Average ease (self-reported)"],[avg("accuracy")==="—"?"—":avg("accuracy")+"/5","Average perceived accuracy"]]){
+  let box=document.createElement("div");box.className="stat";let h=document.createElement("strong"),l=document.createElement("span");h.textContent=value; l.textContent=label;box.append(h,l);sm.append(box);
+ }
+ let sums=[];
+ for(const basis of ["Measured","Estimated"]){
+  let paired=rows.filter(r=>r.timing_basis===basis&&r.manual_seconds!=null&&r.calculator_seconds!=null);
+  if(paired.length)sums.push(basis+" paired feedback (n="+paired.length+"): mean manual "+fmtTime(Math.round(Number(avg("manual_seconds",paired))))+", mean calculator "+fmtTime(Math.round(Number(avg("calculator_seconds",paired))))+".");
+ }
+ $("timeSummary").textContent=sums.join(" ")||"No paired time values submitted yet.";
+ $("resultRows").replaceChildren();$("comments").replaceChildren();
+ for(let i=0;i<rows.length;i++){
+  let r=rows[i],tr=document.createElement("tr");const values=[i+1,r.ease,r.accuracy??"Not sure",r.time_saving,r.retail_fit,r.recommend,fmtTime(r.manual_seconds),fmtTime(r.calculator_seconds),r.timing_basis,r.modes];
+  for(const val of values){let td=document.createElement("td");td.textContent=val;tr.append(td);}$("resultRows").append(tr);
+  const box=document.createElement("article");box.className="response";let h=document.createElement("h3");h.textContent="Response "+(i+1)+" · "+new Date(r.submitted_at).toLocaleString("en-BH");box.append(h);
+  for(const [label,key] of [["What worked well","strengths"],["What could improve","improvements"]]){let p=document.createElement("p"),strong=document.createElement("strong");strong.textContent=label+": ";p.append(strong,document.createTextNode(r[key]||"Not provided"));box.append(p);}
+  $("comments").append(box);
+ }
+ if(!rows.length){let p=document.createElement("p");p.className="muted";p.textContent="No staff responses yet. Share the invitations to start collecting feedback.";$("comments").append(p);}
+}
+async function loadResults(){
+ const refresh=$("refresh");refresh.disabled=true;$("resultsBody").hidden=true;$("export").hidden=true;rows=[];notice($("accessMessage"),"Checking your administrator session…");
+ try {
+ if(!configured())throw new Error("Survey service is not configured.");
+ await loadLibrary();adminClient??=window.supabase.createClient(config.url,config.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+ const userRes=await adminClient.auth.getUser();
+ if(userRes.error||!userRes.data.user){notice($("accessMessage"),"Sign in to the calculator using your administrator account and return to this page.","error");return;}
+ const [{data:profile,error:profileError},{data:aal,error:aalError}]=await Promise.all([adminClient.from("profiles").select("role").eq("id",userRes.data.user.id).maybeSingle(),adminClient.auth.mfa.getAuthenticatorAssuranceLevel()]);
+ if(profileError||profile?.role!=="admin"){notice($("accessMessage"),"Only the administrator can view survey answers.","error");return;}
+ if(aalError||aal?.currentLevel!=="aal2"){notice($("accessMessage"),"Verify your authenticator code in the calculator first, then return here.","error");return;}
+ const {data,error}=await adminClient.from("thesis_staff_feedback").select(fields.join(",")).order("submitted_at",{ascending:true});
+ if(error)throw new Error("Unable to retrieve feedback. Please refresh or use the private Supabase table editor.");
+ rows=data||[];renderResults();notice($("accessMessage"),"Verified administrator. The survey results below are private.","success");
+ }catch(error){notice($("accessMessage"),error.message||"Unable to connect to survey results.","error");}
+ finally{refresh.disabled=false;}
+}
+function csvCell(value){let s=String(value??"");if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+function exportData(){
+ if(!rows.length)return;
+ const csv=[["response_number",...fields].map(csvCell).join(","),...rows.map((r,i)=>[i+1,...fields.map(k=>r[k])].map(csvCell).join(","))].join("\r\n");
+ const url=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download="batelco_staff_survey_responses.csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+if(isResults){$("survey").hidden=true;$("results").hidden=false;$("refresh").addEventListener("click",loadResults);$("export").addEventListener("click",exportData);loadResults();}
+else{
+ ratings.slice(0,3).forEach(q=>$("questions").append(rating(q)));ratings.slice(3).forEach(q=>$("moreQuestions").append(rating(q)));
+ const code=new URLSearchParams(location.hash.slice(1)).get("code")||"";
+ if(uuid.test(code)){$("code").value=code;}else{$("codeLabel").hidden=false;}
+ $("basis").addEventListener("change",()=>{const off=$("basis").value==="Not known";$("timingFields").hidden=off;$("manual").disabled=off;$("calculator").disabled=off;if(off){$("manual").value="";$("calculator").value="";}});
+ $("surveyForm").addEventListener("submit",sendFeedback);
+}
+</script>
+</body>
+</html>
