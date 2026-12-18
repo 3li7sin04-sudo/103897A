@@ -71,21 +71,40 @@
       try{
         const {data:factors,error}=await client.auth.mfa.listFactors();
         if(error)throw error;
-        const verified=(factors.totp||[]).find(f=>f.status==="verified");
+        const totpFactors=Array.isArray(factors.totp)?factors.totp:(factors.all||[]).filter(f=>f.factor_type==="totp");
+        const verified=totpFactors.find(f=>f.status==="verified");
         if(verified){
           const challenge=await client.auth.mfa.challenge({factorId:verified.id});
           if(challenge.error)throw challenge.error;
           showMfa({title:"Two-step verification",instructions:"Open your authenticator app and enter the current six-digit code.",factorId:verified.id});
         }else{
-          // A previous setup may have created an unverified factor before its QR
-          // was displayed. Remove that incomplete enrollment before creating a
-          // fresh QR code; verified factors are never removed here.
-          const pending=(factors.totp||[]).find(f=>f.status!=="verified"&&f.friendly_name==="Batelco Device Calculator");
+          // Clean up an incomplete TOTP enrollment before creating a new one.
+          const pending=totpFactors.find(f=>f.status!=="verified"&&f.friendly_name==="Batelco Device Calculator");
           if(pending){
             const {error:removeError}=await client.auth.mfa.unenroll({factorId:pending.id});
             if(removeError)throw removeError;
           }
-          const enrollment=await client.auth.mfa.enroll({factorType:"totp",friendlyName:"Batelco Device Calculator"});
+          let enrollment=await client.auth.mfa.enroll({factorType:"totp",friendlyName:"Batelco Device Calculator"});
+          if(enrollment.error&&/already exists|friendly name/i.test(enrollment.error.message||"")){
+            // Refresh the factor list in case an earlier enrollment was not
+            // reflected in the first response. Never remove a verified factor.
+            const refreshed=await client.auth.mfa.listFactors();
+            if(refreshed.error)throw refreshed.error;
+            const current=Array.isArray(refreshed.data.totp)?refreshed.data.totp:(refreshed.data.all||[]).filter(f=>f.factor_type==="totp");
+            const active=current.find(f=>f.status==="verified");
+            if(active){
+              const challenge=await client.auth.mfa.challenge({factorId:active.id});
+              if(challenge.error)throw challenge.error;
+              showMfa({title:"Two-step verification",instructions:"Open your authenticator app and enter the current six-digit code.",factorId:active.id});
+              return;
+            }
+            const incomplete=current.find(f=>f.status!=="verified"&&f.friendly_name==="Batelco Device Calculator");
+            if(incomplete){
+              const {error:removeError}=await client.auth.mfa.unenroll({factorId:incomplete.id});
+              if(removeError)throw removeError;
+              enrollment=await client.auth.mfa.enroll({factorType:"totp",friendlyName:"Batelco Device Calculator"});
+            }
+          }
           if(enrollment.error)throw enrollment.error;
           showMfa({
             title:"Set up two-step verification",
