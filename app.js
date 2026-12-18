@@ -12,7 +12,8 @@ const DEFAULT_PKG_CAPS = [
   { key: '11', new: 200, mid: 300, existing: 300, label: 'Basic Int BD11' },
   { key: '12.5', new: 400, mid: 500, existing: 550, label: 'Extra Int BD12.5' },
   { key: '15', new: 400, mid: 500, existing: 550, label: 'Extra Plus BD15' },
-  { key: '22', new: 400, mid: 600, existing: 700, label: 'Extra Max BD22' }
+  { key: '22', new: 400, mid: 600, existing: 700, label: 'Extra Max BD22' },
+  { key: 'child', new: 400, mid: 400, existing: 500, label: 'One Plan Child Package' }
 ];
 
 const DEFAULT_SA_PKG_CAPS = [
@@ -862,13 +863,32 @@ let PKG_CAPS = DEFAULT_PKG_CAPS;
 let SA_PKG_CAPS = DEFAULT_SA_PKG_CAPS;
 let BUNDLES_DATA = DEFAULT_BUNDLES;
 
+function isChildPackage(pkg) {
+  return [pkg?.key, pkg?.label].some(value => {
+    const name = String(value ?? '').trim().toLowerCase().replace(/[_-]/g, ' ');
+    return name === 'child' || /\bone\s+plan\s+child\b/.test(name);
+  });
+}
+
+function normalizeCap(value, fallback = 0) {
+  if (value === undefined) return fallback;
+  if (value === null || value === 'Infinity' || value === Infinity) return Infinity;
+  const cap = Number(value);
+  return Number.isFinite(cap) && cap >= 0 ? cap : fallback;
+}
+
 function fixInfinity(list) {
-  return list.map(p => ({
-    ...p,
-    new: p.new === null || p.new === 'Infinity' ? Infinity : p.new,
-    mid: p.mid === null || p.mid === 'Infinity' ? Infinity : (p.mid || p.new),
-    existing: p.existing === null || p.existing === 'Infinity' ? Infinity : p.existing
-  }));
+  return list.map(p => {
+    // The confirmed Child cap is tenure-based, not an installment-term rule.
+    if (isChildPackage(p)) return { ...p, new: 400, mid: 400, existing: 500 };
+    const newCap = normalizeCap(p.new);
+    return {
+      ...p,
+      new: newCap,
+      mid: normalizeCap(p.mid, newCap),
+      existing: normalizeCap(p.existing, newCap)
+    };
+  });
 }
 PKG_CAPS = fixInfinity(PKG_CAPS);
 SA_PKG_CAPS = fixInfinity(SA_PKG_CAPS);
@@ -1021,43 +1041,26 @@ function syncClientInfoForPrint() {
   }
 }
 
+function getConfiguredCap(pkg, tenure) {
+  if (!pkg) return 0;
+  const newCap = normalizeCap(pkg.new);
+  if (tenure === 'new') return newCap;
+  if (tenure === 'mid') return normalizeCap(pkg.mid, newCap);
+  return normalizeCap(pkg.existing, newCap);
+}
+
 function getDynamicCap(selectedPkgKey, tenure, segment) {
   if (!selectedPkgKey) return 0;
-  const pkgVal = parseFloat(selectedPkgKey) || 0;
+  const pkg = findPkg(selectedPkgKey, 'postpaid');
+  if (!pkg) return 0;
+  if (isChildPackage(pkg)) return tenure === 'existing' ? 500 : 400;
 
-  if (selectedPkgKey === '0' || pkgVal === 0) {
-    if (tenure === 'new') return 400;
-    if (tenure === 'mid') return 500;
-    return 600;
+  // Extra Max has an explicitly different Youth cap; all other package caps
+  // come from the selected package's shared settings, including custom keys.
+  if (String(pkg.key) === '22' && segment === 'youth') {
+    return tenure === 'new' ? 400 : tenure === 'mid' ? 500 : 600;
   }
-  if (pkgVal === 11 || pkgVal === 10.5) {
-    if (tenure === 'new') return 200;
-    return 300;
-  }
-  if (pkgVal === 12.5 || pkgVal === 15) {
-    if (tenure === 'new') return 400;
-    if (tenure === 'mid') return 500;
-    return 550;
-  }
-  if (pkgVal === 22) {
-    if (segment === 'youth') {
-      if (tenure === 'new') return 400;
-      if (tenure === 'mid') return 500;
-      return 600;
-    } else {
-      if (tenure === 'new') return 400;
-      if (tenure === 'mid') return 600;
-      return 700;
-    }
-  }
-
-  const pkgObj = findPkg(selectedPkgKey, 'postpaid');
-  if (pkgObj) {
-    if (tenure === 'new') return pkgObj.new ?? 400;
-    if (tenure === 'mid') return pkgObj.mid ?? pkgObj.new ?? 500;
-    return pkgObj.existing ?? 550;
-  }
-  return 0;
+  return getConfiguredCap(pkg, tenure);
 }
 
 function formatBD(amount) {
@@ -1072,19 +1075,40 @@ function formatBD3(amount) {
 
 function getPackageRentalFee(pkgKey) {
   // Staff and One Plan Child packages have no monthly package rental.
-  if (!pkgKey || pkgKey === '0' || pkgKey === 'child') return 0;
+  if (!pkgKey || pkgKey === '0' || isChildPackage(findPkg(pkgKey, 'postpaid') || { key: pkgKey })) return 0;
   const match = String(pkgKey).match(/(\d+(?:\.\d+)?)/);
   return match ? Number(match[1]) : 0;
 }
 
 function findPkg(pkgKey, type = 'postpaid') {
   const list = type === 'postpaid' ? PKG_CAPS : SA_PKG_CAPS;
-  return list.find(p => p.key === pkgKey);
+  return list.find(p => String(p.key) === String(pkgKey));
+}
+
+function validateDeviceAmount(input, prefix = '') {
+  const raw = input.value.trim();
+  const price = raw === '' ? 0 : Number(raw);
+  const invalid = input.validity?.badInput || !Number.isFinite(price) || price < 0;
+  const message = currentLang === 'ar' ? 'يرجى إدخال مبلغ جهاز صحيح.' : 'Enter a valid non-negative device amount.';
+  input.setCustomValidity(invalid ? message : '');
+  // Never allow an incomplete or invalid value to be saved or printed.
+  [prefix + 'printQuoteBtn', prefix + 'saveHistoryBtn'].forEach(key => {
+    if (elements[key]) elements[key].disabled = Boolean(invalid || price <= 0);
+  });
+  if (invalid) {
+    for (const key of ['cap', 'gap', 'deviceMonthly', 'insuranceAmount', 'riskDP', 'vat', 'insuranceVat', 'total', 'monthly', 'monthlyWithRental']) {
+      if (elements[prefix + key]) elements[prefix + key].textContent = '—';
+    }
+    elements[prefix + 'total'].textContent = currentLang === 'ar' ? 'مبلغ غير صحيح' : 'Invalid device amount';
+    return null;
+  }
+  return price;
 }
 
 function calculateTotal() {
   syncClientInfoForPrint();
-  const deviceVal = parseFloat(elements.deviceInput.value) || 0;
+  const deviceVal = validateDeviceAmount(elements.deviceInput);
+  if (deviceVal === null) return;
   const termVal = Number(elements.term.value);
   const riskMonths = Number(elements.risk.value); 
   const tenure = elements.customer.value; 
@@ -1128,7 +1152,8 @@ function calculateTotal() {
 
 function calculateStandaloneTotal() {
   syncClientInfoForPrint();
-  const deviceVal = parseFloat(elements.sa_deviceInput.value) || 0;
+  const deviceVal = validateDeviceAmount(elements.sa_deviceInput, 'sa_');
+  if (deviceVal === null) return;
   const termVal = Number(elements.sa_term.value);
   const riskMonths = Number(elements.sa_risk.value);
   const tenure = elements.sa_customer.value;
@@ -1138,18 +1163,13 @@ function calculateStandaloneTotal() {
   const addRegFee = elements.sa_regFeeCheck ? elements.sa_regFeeCheck.checked : false;
 
   const pkgObj = findPkg(selectedPkgKey, 'standalone');
-  let cap = Infinity;
-  if (pkgObj) {
-    if (tenure === 'new') cap = pkgObj.new;
-    else if (tenure === 'mid') cap = pkgObj.mid ?? pkgObj.new;
-    else cap = pkgObj.existing;
-  }
+  const cap = pkgObj ? getConfiguredCap(pkgObj, tenure) : Infinity;
 
   const gap = selectedPkgKey && isFinite(cap) ? Math.max(0, deviceVal - cap) : 0;
   let insuranceVat = 0, insuranceMonthly = 0;
   if (insuranceType !== '0') {
     if (INSURANCE_VAT_PLANS[insuranceType]) insuranceVat = INSURANCE_VAT_PLANS[insuranceType][termVal] || 0;
-    if (INSURANCE_MONTHLY_RATES[insuranceType]) insuranceMonthly = INSURANCE_MONTHLY_RATES[insuranceType];
+    insuranceMonthly = getInsuranceMonthlyRate(insuranceType, termVal);
   }
 
   const amountToFinance = selectedPkgKey ? (isFinite(cap) ? Math.min(deviceVal, cap) : deviceVal) : deviceVal;
@@ -1190,7 +1210,7 @@ function buildCalculationHistoryPayload(type, user) {
   const term = isPostpaid ? elements.term : elements.sa_term;
   const insurance = isPostpaid ? elements.insurance : elements.sa_insurance;
   const deviceInput = isPostpaid ? elements.deviceInput : elements.sa_deviceInput;
-  const devicePrice = Number.parseFloat(deviceInput?.value || '');
+  const devicePrice = Number(deviceInput?.value || '');
   const totalElement = isPostpaid ? elements.total : elements.sa_total;
 
   if (!Number.isFinite(devicePrice) || devicePrice <= 0) {
@@ -1600,7 +1620,16 @@ function updateAdminRemovePackageDropdown() {
   });
 }
 
-function printQuotation() {
+function printQuotation(event) {
+  const standalone = event?.currentTarget?.id === 'sa_printQuoteBtn';
+  const input = standalone ? elements.sa_deviceInput : elements.deviceInput;
+  const price = validateDeviceAmount(input, standalone ? 'sa_' : '');
+  if (price === null || price <= 0) {
+    input.reportValidity();
+    return;
+  }
+  if (standalone) calculateStandaloneTotal();
+  else calculateTotal();
   syncClientInfoForPrint();
   window.print();
 }
@@ -1668,6 +1697,13 @@ function setupEventListeners() {
     });
   });
 
+  const clearClientInfo = () => {
+    if (elements.clientName) elements.clientName.value = '';
+    if (elements.clientMobile) elements.clientMobile.value = '';
+    if (elements.clientCpr) elements.clientCpr.value = '';
+    syncClientInfoForPrint();
+  };
+
   const handleReset = () => {
     elements.customer.value = 'existing';
     elements.segment.value = 'mass';
@@ -1676,9 +1712,7 @@ function setupEventListeners() {
     elements.term.value = '24';
     elements.insurance.value = '0';
     elements.deviceInput.value = '';
-    if (elements.clientName) elements.clientName.value = '';
-    if (elements.clientMobile) elements.clientMobile.value = '';
-    if (elements.clientCpr) elements.clientCpr.value = '';
+    clearClientInfo();
     if (elements.appleCharges) elements.appleCharges.checked = false;
     if (elements.regFeeCheck) elements.regFeeCheck.checked = false;
     if (tomSelectInstance) tomSelectInstance.clear(true);
@@ -1686,7 +1720,20 @@ function setupEventListeners() {
     calculateTotal();
   };
 
+  const handleStandaloneReset = () => {
+    elements.sa_customer.value = 'existing';
+    elements.sa_package.value = '';
+    elements.sa_risk.value = '0';
+    elements.sa_term.value = '24';
+    elements.sa_insurance.value = '0';
+    elements.sa_deviceInput.value = '';
+    if (elements.sa_regFeeCheck) elements.sa_regFeeCheck.checked = false;
+    clearClientInfo();
+    calculateStandaloneTotal();
+  };
+
   if (elements.resetBtn) elements.resetBtn.addEventListener('click', handleReset);
+  if (elements.sa_resetBtn) elements.sa_resetBtn.addEventListener('click', handleStandaloneReset);
 
   elements.package.addEventListener('change', () => {
     updateBundleFilter();
