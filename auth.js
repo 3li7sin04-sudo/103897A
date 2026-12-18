@@ -50,7 +50,7 @@
     pendingFactorId=factorId||null;form.hidden=true;mfaPanel.hidden=false;
     mfaTitle.textContent=title;mfaInstructions.textContent=instructions;
     if(qrCode){
-      mfaQr.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(qrCode);
+      mfaQr.src=qrCode.startsWith("data:image/")?qrCode:"data:image/svg+xml;utf-8,"+qrCode;
       mfaQr.hidden=false;
     }else{mfaQr.removeAttribute("src");mfaQr.hidden=true;}
     if(secret){mfaSecret.textContent="Manual setup key: "+secret;mfaSecret.hidden=false;}
