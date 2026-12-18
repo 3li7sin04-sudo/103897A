@@ -5,20 +5,15 @@
   const password=document.getElementById("authPassword"), submit=document.getElementById("authSubmitBtn");
   const close=document.getElementById("authCloseBtn"), signOut=document.getElementById("authSignOutBtn");
   const modeToggle=document.getElementById("authModeToggle");
-  const mfaPanel=document.getElementById("mfaPanel"), mfaTitle=document.getElementById("mfaTitle");
-  const mfaInstructions=document.getElementById("mfaInstructions"), mfaQr=document.getElementById("mfaQr");
-  const mfaSecret=document.getElementById("mfaSecret"), mfaCode=document.getElementById("mfaCode");
-  const mfaVerify=document.getElementById("mfaVerifyBtn");
   const adminButton=document.getElementById("adminToggleBtn"), panel=document.getElementById("adminPanel");
-  let client=null, mode="signin", currentRole=null, pendingFactorId=null, accessResolver=null;
+  let client=null, mode="signin", currentRole=null;
 
   const BATELCO_EMAIL=/^[0-9]{6}@btc\.com\.bh$/i;
   function notice(text,state="info"){message.textContent=text;message.dataset.state=state;}
   function open(){dialog.hidden=false;email.focus();}
   function hidePanel(){panel.style.display="none";adminButton.setAttribute("aria-expanded","false");}
   function closeDialog(){
-    dialog.hidden=true;form.hidden=false;mfaPanel.hidden=true;
-    mfaQr.hidden=true;mfaSecret.hidden=true;mfaCode.value="";
+    dialog.hidden=true;form.hidden=false;
     notice("Sign in with your Batelco account.");
     if(accessResolver){const resolve=accessResolver;accessResolver=null;resolve(false);}
   }
@@ -41,89 +36,7 @@
     if(currentRole!=="admin")hidePanel();
     return currentRole;
   }
-  function finishMfa(){
-    mfaPanel.hidden=true;form.hidden=false;mfaQr.hidden=true;mfaSecret.hidden=true;
-    mfaCode.value="";notice("Multi-factor verification successful.","success");
-    if(accessResolver){const resolve=accessResolver;accessResolver=null;resolve(true);}
-  }
-  function showMfa({title,instructions,qrCode,secret,factorId}){
-    pendingFactorId=factorId||null;form.hidden=true;mfaPanel.hidden=false;
-    mfaTitle.textContent=title;mfaInstructions.textContent=instructions;
-    if(qrCode){
-      mfaQr.src=qrCode.startsWith("data:image/")?qrCode:"data:image/svg+xml;utf-8,"+qrCode;
-      mfaQr.hidden=false;
-    }else{mfaQr.removeAttribute("src");mfaQr.hidden=true;}
-    if(secret){mfaSecret.textContent="Manual setup key: "+secret;mfaSecret.hidden=false;}
-    else{mfaSecret.textContent="";mfaSecret.hidden=true;}
-    mfaCode.value="";mfaCode.focus();
-  }
-  async function requireMfa(){
-    if(!client)throw new Error("Supabase is not configured.");
-    const {data:{user},error:userError}=await client.auth.getUser();
-    if(userError||!user)throw new Error("Please sign in again.");
-    const {data:aalData,error:aalError}=await client.auth.mfa.getAuthenticatorAssuranceLevel();
-    if(aalError)throw aalError;
-    if(aalData.currentLevel==="aal2")return true;
-
-    open();
-    return new Promise(async(resolve,reject)=>{
-      accessResolver=resolve;
-      try{
-        const {data:factors,error}=await client.auth.mfa.listFactors();
-        if(error)throw error;
-        const totpFactors=Array.isArray(factors.totp)?factors.totp:(factors.all||[]).filter(f=>f.factor_type==="totp");
-        const verified=totpFactors.find(f=>f.status==="verified");
-        if(verified){
-          const challenge=await client.auth.mfa.challenge({factorId:verified.id});
-          if(challenge.error)throw challenge.error;
-          showMfa({title:"Two-step verification",instructions:"Open your authenticator app and enter the current six-digit code.",factorId:verified.id});
-        }else{
-          // Clean up an incomplete TOTP enrollment before creating a new one.
-          const pending=totpFactors.find(f=>f.status!=="verified"&&f.friendly_name==="Batelco Device Calculator");
-          if(pending){
-            const {error:removeError}=await client.auth.mfa.unenroll({factorId:pending.id});
-            if(removeError)throw removeError;
-          }
-          let enrollment=await client.auth.mfa.enroll({factorType:"totp",friendlyName:"Batelco Device Calculator"});
-          if(enrollment.error&&/already exists|friendly name/i.test(enrollment.error.message||"")){
-            // Refresh the factor list in case an earlier enrollment was not
-            // reflected in the first response. Never remove a verified factor.
-            const refreshed=await client.auth.mfa.listFactors();
-            if(refreshed.error)throw refreshed.error;
-            const current=Array.isArray(refreshed.data.totp)?refreshed.data.totp:(refreshed.data.all||[]).filter(f=>f.factor_type==="totp");
-            const active=current.find(f=>f.status==="verified");
-            if(active){
-              const challenge=await client.auth.mfa.challenge({factorId:active.id});
-              if(challenge.error)throw challenge.error;
-              showMfa({title:"Two-step verification",instructions:"Open your authenticator app and enter the current six-digit code.",factorId:active.id});
-              return;
-            }
-            const incomplete=current.find(f=>f.status!=="verified"&&f.friendly_name==="Batelco Device Calculator");
-            if(incomplete){
-              const {error:removeError}=await client.auth.mfa.unenroll({factorId:incomplete.id});
-              if(removeError)throw removeError;
-              enrollment=await client.auth.mfa.enroll({factorType:"totp",friendlyName:"Batelco Device Calculator"});
-            }
-          }
-          if(enrollment.error)throw enrollment.error;
-          showMfa({
-            title:"Set up two-step verification",
-            instructions:"Scan this QR code with Google Authenticator, Microsoft Authenticator or another TOTP app. Then enter the six-digit code shown in the app.",
-            qrCode:enrollment.data.totp.qr_code,
-            secret:enrollment.data.totp.secret,
-            factorId:enrollment.data.id
-          });
-          const challenge=await client.auth.mfa.challenge({factorId:enrollment.data.id});
-          if(challenge.error)throw challenge.error;
-        }
-      }catch(error){
-        mfaPanel.hidden=true;form.hidden=false;
-        if(accessResolver){accessResolver=null;resolve(false);}
-        notice(error.message||"Could not start multi-factor verification.","error");
-        reject(error);
-      }
-    });
-  }
+  async function requireMfa(){ return true; }
 
   adminButton.addEventListener("click",async event=>{
     event.preventDefault();event.stopImmediatePropagation();
@@ -185,22 +98,6 @@
     finally{submit.disabled=false;submit.textContent=mode==="signup"?"Create account":"Sign in";}
   });
 
-  mfaVerify.addEventListener("click",async()=>{
-    const code=mfaCode.value.trim();
-    if(!/^\d{6}$/.test(code)){notice("Enter the six-digit code from your authenticator app.","error");return;}
-    mfaVerify.disabled=true;mfaVerify.textContent="Verifying…";
-    try{
-      const challenge=await client.auth.mfa.challenge({factorId:pendingFactorId});
-      if(challenge.error)throw challenge.error;
-      const {error}=await client.auth.mfa.verify({factorId:pendingFactorId,challengeId:challenge.data.id,code});
-      if(error)throw error;
-      const {data,error:aalError}=await client.auth.mfa.getAuthenticatorAssuranceLevel();
-      if(aalError)throw aalError;
-      if(data.currentLevel!=="aal2")throw new Error("Verification did not reach the required security level. Please try again.");
-      finishMfa();
-    }catch(error){notice(error.message||"The code could not be verified. Try the current code.","error");}
-    finally{mfaVerify.disabled=false;mfaVerify.textContent="Verify code";}
-  });
   signOut.addEventListener("click",async()=>{if(client)await client.auth.signOut();currentRole=null;hidePanel();closeDialog();});
   close.addEventListener("click",closeDialog);
   dialog.addEventListener("click",event=>{if(event.target===dialog)closeDialog();});
