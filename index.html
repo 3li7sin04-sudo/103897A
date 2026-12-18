@@ -389,15 +389,6 @@
         <input id="authPassword" name="password" type="password" autocomplete="current-password" required>
         <button type="submit" id="authSubmitBtn">Sign in</button>\n        <button type="button" id="authModeToggle" class="auth-secondary">New staff member? Create an account</button>
       </form>
-      <div id="mfaPanel" class="mfa-panel" hidden>
-        <h3 id="mfaTitle">Two-step verification</h3>
-        <p id="mfaInstructions"></p>
-        <img id="mfaQr" class="mfa-qr" alt="Authenticator setup QR code" hidden>
-        <p id="mfaSecret" class="mfa-secret" hidden></p>
-        <label for="mfaCode">6-digit authenticator code</label>
-        <input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000">
-        <button type="button" id="mfaVerifyBtn">Verify code</button>
-      </div>
       <button type="button" id="authSignOutBtn" class="auth-secondary" hidden>Sign out</button>
     </section>
   </div>
@@ -444,7 +435,7 @@
   <script src="app.js?v=20261208-1"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="auth-config.js"></script>
-  <script src="auth.js?v=20261218-mfa-qr3"></script>
+  <script src="auth.js?v=20261218-no-mfa1"></script>
   <script src="secure-admin-data.js"></script>
 </body>
 </html>
