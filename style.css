@@ -1064,3 +1064,12 @@ input:focus, select:focus {
  .chatbot-toggle { padding:11px 15px; }
 }
 @media print { .chatbot { display:none !important; } }
+
+
+/* --- Multi-factor authentication --- */
+.mfa-panel[hidden] { display: none !important; }
+.mfa-panel h3 { margin: 4px 0 10px; }
+.mfa-panel p { color: var(--text-muted); line-height: 1.5; }
+.mfa-qr { display: block; width: min(220px, 100%); height: auto; margin: 16px auto; padding: 10px; background: #fff; border-radius: 8px; }
+.mfa-secret { overflow-wrap: anywhere; padding: 10px; background: rgba(255,255,255,.08); border-radius: 6px; font-family: monospace; }
+.mfa-panel button { width: 100%; min-height: 42px; margin-top: 14px; cursor: pointer; border: 0; border-radius: 6px; color: #fff; background: var(--red); font-weight: 700; }
