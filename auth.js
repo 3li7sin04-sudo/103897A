@@ -12,7 +12,7 @@
   const adminButton=document.getElementById("adminToggleBtn"), panel=document.getElementById("adminPanel");
   let client=null, mode="signin", currentRole=null, pendingFactorId=null, accessResolver=null;
 
-  const BATELCO_EMAIL=/^[0-9]{6}@btc\\.com\\.bh$/i;
+  const BATELCO_EMAIL=/^[0-9]{6}@btc\.com\.bh$/i;
   function notice(text,state="info"){message.textContent=text;message.dataset.state=state;}
   function open(){dialog.hidden=false;email.focus();}
   function hidePanel(){panel.style.display="none";adminButton.setAttribute("aria-expanded","false");}
@@ -160,7 +160,7 @@
 
   mfaVerify.addEventListener("click",async()=>{
     const code=mfaCode.value.trim();
-    if(!/^\\d{6}$/.test(code)){notice("Enter the six-digit code from your authenticator app.","error");return;}
+    if(!/^\d{6}$/.test(code)){notice("Enter the six-digit code from your authenticator app.","error");return;}
     mfaVerify.disabled=true;mfaVerify.textContent="Verifying…";
     try{
       const challenge=await client.auth.mfa.challenge({factorId:pendingFactorId});
@@ -179,7 +179,7 @@
   dialog.addEventListener("click",event=>{if(event.target===dialog)closeDialog();});
 
   const config=window.BATELCO_SUPABASE_CONFIG||{};
-  const configured=/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/i.test(config.url||"")&&
+  const configured=/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(config.url||"")&&
     typeof config.anonKey==="string"&&config.anonKey.length>20&&!config.anonKey.includes("YOUR_");
   if(window.supabase?.createClient&&configured){
     client=window.supabase.createClient(config.url,config.anonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
