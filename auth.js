@@ -77,6 +77,14 @@
           if(challenge.error)throw challenge.error;
           showMfa({title:"Two-step verification",instructions:"Open your authenticator app and enter the current six-digit code.",factorId:verified.id});
         }else{
+          // A previous setup may have created an unverified factor before its QR
+          // was displayed. Remove that incomplete enrollment before creating a
+          // fresh QR code; verified factors are never removed here.
+          const pending=(factors.totp||[]).find(f=>f.status!=="verified"&&f.friendly_name==="Batelco Device Calculator");
+          if(pending){
+            const {error:removeError}=await client.auth.mfa.unenroll({factorId:pending.id});
+            if(removeError)throw removeError;
+          }
           const enrollment=await client.auth.mfa.enroll({factorType:"totp",friendlyName:"Batelco Device Calculator"});
           if(enrollment.error)throw enrollment.error;
           showMfa({
