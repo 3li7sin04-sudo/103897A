@@ -1240,6 +1240,16 @@ async function getCurrentHistoryUser() {
   if (profileError || !profile || !['staff', 'admin'].includes(profile.role)) {
     throw new Error('Your account does not have an authorized staff or administrator role.');
   }
+  const { data: factors, error: factorsError } = await client.auth.mfa.listFactors();
+  if (factorsError) throw factorsError;
+  const hasVerifiedTotp = (factors?.totp || []).some(factor => factor.status === 'verified');
+  if (hasVerifiedTotp) {
+    const { data: assurance, error: assuranceError } = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assuranceError) throw assuranceError;
+    if (assurance.currentLevel !== 'aal2') {
+      throw new Error('Two-step verification is required before accessing calculation history. Sign in again and enter your authenticator code.');
+    }
+  }
   return { client, user };
 }
 
