@@ -1235,12 +1235,6 @@ async function getCurrentHistoryUser() {
   if (!client) throw new Error('Supabase is not configured.');
   const { data: { user }, error } = await client.auth.getUser();
   if (error || !user) throw new Error('Please sign in using Admin Control before saving or viewing your history.');
-  const { data: assurance, error: assuranceError } = await client.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (assuranceError) throw assuranceError;
-  if (assurance.currentLevel !== 'aal2') {
-    const verified = await window.BatelcoAuth?.requireMfa?.();
-    if (!verified) throw new Error('Two-step verification is required before accessing calculation history.');
-  }
   const { data: profile, error: profileError } = await client
     .from('profiles').select('role').eq('id', user.id).maybeSingle();
   if (profileError || !profile || !['staff', 'admin'].includes(profile.role)) {
