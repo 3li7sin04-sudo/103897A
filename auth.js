@@ -124,7 +124,8 @@
         const {error}=await client.auth.mfa.unenroll({factorId:factor.id});
         if(error)throw error;
       }
-      const {data,error}=await client.auth.mfa.enroll({factorType:"totp",friendlyName:"Batelco Device Calculator"});
+      const enrollmentName=`Batelco Device Calculator ${Date.now()}`;
+      const {data,error}=await client.auth.mfa.enroll({factorType:"totp",friendlyName:enrollmentName});
       if(error)throw error;
       if(!data?.id||!data?.totp?.qr_code||!data?.totp?.secret)throw new Error("Supabase did not return a complete QR enrollment response. Please try again.");
       const challenge=await client.auth.mfa.challenge({factorId:data.id});
