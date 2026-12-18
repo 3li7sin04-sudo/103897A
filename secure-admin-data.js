@@ -128,7 +128,7 @@
     const type = document.getElementById("adminPkgType").value;
     const key = document.getElementById("adminPkgName").value.trim();
     if (!key) throw new Error("Enter a package name or value.");
-    const item = { key, label: key, new: readCap("adminNewCap"), mid: readCap("adminMidCap"), existing: readCap("adminExistingCap") };
+    const item = fixInfinity([{ key, label: key, new: readCap("adminNewCap"), mid: readCap("adminMidCap"), existing: readCap("adminExistingCap") }])[0];
     const list = type === "standalone" ? SA_PKG_CAPS : PKG_CAPS;
     const index = list.findIndex(pkg => String(pkg.key) === key);
     if (index >= 0) list[index] = item;
