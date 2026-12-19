@@ -111,7 +111,10 @@
   function delta(a, b, digits = 2) {
     const scale = 10 ** digits;
     const diff = (Math.round(Number(b.toFixed(digits)) * scale) - Math.round(Number(a.toFixed(digits)) * scale)) / scale;
-    return (diff > 0 ? '+' : diff < 0 ? '−' : '') + 'BD ' + Math.abs(diff).toFixed(digits);
+    return {
+      label: (diff > 0 ? '+' : diff < 0 ? '−' : '') + 'BD ' + Math.abs(diff).toFixed(digits),
+      tone: diff > 0 ? 'higher' : diff < 0 ? 'lower' : 'equal'
+    };
   }
 
   function addRow(body, label, left, right, keyRow = false, diff = '') {
@@ -119,7 +122,13 @@
     const heading = make('th', label);
     heading.scope = 'row';
     const a = make('td', left), b = make('td', right);
-    if (diff) b.append(make('small', tr('difference') + ': ' + diff, 'comparison-difference'));
+    if (diff) {
+      const rightTone = diff.tone;
+      const leftTone = rightTone === 'higher' ? 'lower' : rightTone === 'lower' ? 'higher' : 'equal';
+      a.className = 'comparison-cost-' + leftTone;
+      b.className = 'comparison-cost-' + rightTone;
+      b.append(make('small', tr('difference') + ': ' + diff.label, 'comparison-difference'));
+    }
     row.append(heading, a, b);
     body.append(row);
   }

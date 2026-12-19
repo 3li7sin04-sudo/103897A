@@ -55,7 +55,10 @@
 .comparison-table tbody th { font-weight: normal; color: var(--text-muted); }
 .comparison-table .comparison-key-row th { color: var(--text-color); font-weight: 700; }
 .comparison-key-row td { background: #303b58; font-size: 1.02rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.comparison-difference { display: block; margin-top: 4px; font-weight: 400; font-size: .78rem; color: #c6cfdf; }
+.comparison-table .comparison-key-row .comparison-cost-lower { color: #a7f3c1; background: #203e38; }
+.comparison-table .comparison-key-row .comparison-cost-higher { color: #ffb8c3; background: #4a2837; }
+.comparison-table .comparison-key-row .comparison-cost-equal { color: #e4e9f2; background: #303b58; }
+.comparison-difference { display: block; margin-top: 4px; font-weight: 600; font-size: .78rem; color: inherit; }
 .comparison-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .comparison-dialog :focus-visible, .comparison-actions button:focus-visible { outline: 2px solid #ff809f; outline-offset: 2px; }
 @media (max-width: 540px) {

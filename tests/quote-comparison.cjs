@@ -58,6 +58,10 @@ function tableRows() {
   assert(table, 'table missing');
   return Object.fromEntries(table.children[1].children.map(r=>[r.children[0].textContent,[r.children[1].textContent,r.children[2].textContent]]));
 }
+function costColors(label) {
+  const row = nodes.comparisonResults.children[0].children[1].children.find(r => r.children[0].textContent === label);
+  return row.children.slice(1).map(c => c.className);
+}
 const get = id => nodes[id];
 const close = () => get('comparisonClose').click();
 
@@ -67,6 +71,7 @@ const original = ['device','package','total','monthly','monthlyWithRental'].map(
 get('compareQuotesBtn').click();
 check(()=>assert(get('quoteComparisonDialog').open));
 check(()=>assert.equal(tableRows()['Total Upfront'][0],get('total').textContent));
+check(()=>assert.deepEqual(costColors('Total Upfront'), ['comparison-cost-equal','comparison-cost-equal']));
 check(()=>assert.equal(tableRows()['Total Monthly'][0],get('monthly').textContent));
 check(()=>assert(tableRows()['Monthly including package rental'][1].startsWith(get('monthlyWithRental').textContent)));
 check(()=>assert.equal(get('comparisonBundle').value,'Regular phone'));
@@ -76,6 +81,7 @@ check(()=>assert(get('comparisonBundle').options.some(o=>o.value==='Other phone'
 get('comparisonBundle').value='Other phone';get('comparisonBundle').fire('change');
 check(()=>assert.equal(get('comparisonDevice').value,'630'));
 check(()=>assert.equal(tableRows()['Device amount'][1],'BD 630.000'));
+check(()=>assert.deepEqual(costColors('Total Upfront'), ['comparison-cost-lower','comparison-cost-higher']));
 get('comparisonPackage').value='66';get('comparisonPackage').fire('change');
 check(()=>assert.equal(get('comparisonDevice').value,''));
 check(()=>assert(get('comparisonNotice').textContent.includes('not available')));
@@ -97,6 +103,8 @@ check(()=>assert.equal(get('comparisonPlan').value,'applecare'));
 check(()=>assert.equal(tableRows()['Insurance VAT'][1],'BD 0.00'));
 check(()=>assert.equal(tableRows()['Insurance Monthly'][1],'BD 10.120'));
 check(()=>assert(tableRows()['Total Monthly'][1].includes('+BD 10.12')));
+check(()=>assert.deepEqual(costColors('Total Monthly'), ['comparison-cost-lower','comparison-cost-higher']));
+check(()=>assert.deepEqual(costColors('Total Upfront'), ['comparison-cost-equal','comparison-cost-equal']));
 check(()=>assert(tableRows()['Total Upfront'][1].includes('Difference: BD 0.00')));
 get('comparisonPlan').value='vip';get('comparisonPlan').fire('change');
 check(()=>assert.equal(tableRows()['Insurance VAT'][1],'BD 6.30'));
@@ -112,6 +120,7 @@ check(()=>assert.equal(tableRows()['Total Upfront'][0],get('sa_total').textConte
 get('comparisonPackage').value='16';get('comparisonPackage').fire('change');
 check(()=>assert.equal(tableRows()['Device Cap'][1],'BD 800.00'));
 check(()=>assert.equal(tableRows()['More Than Cap'][1],'BD 400.00'));
+check(()=>assert.deepEqual(costColors('Total Monthly'), ['comparison-cost-higher','comparison-cost-lower']));
 check(()=>assert.equal(get('sa_device').value,'1200'));
 close();
 get('sa_compareInsuranceBtn').click();
