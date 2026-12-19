@@ -35,9 +35,9 @@
 <div id="thanks" role="status" hidden><h2>Thank you for your feedback.</h2><p>Your response has been saved successfully.</p><p class="muted small">You can now close this page.</p></div>
 </section>
 <section class="panel" id="results" hidden>
-<div class="eyebrow">Administrator only</div><h1>Survey responses</h1><p class="muted">Review the submitted staff feedback securely using your calculator administrator account. MFA verification is required.</p>
+<div class="eyebrow">Administrator only</div><h1 id="resultsHeading">Survey responses</h1><p class="muted">Review the submitted staff feedback securely using your calculator administrator account. MFA verification is required.</p>
 <div id="accessMessage" class="notice" role="status" aria-live="polite">Checking your administrator session…</div>
-<div class="actions"><a class="quiet" href="./">Open calculator / sign in</a><button id="refresh" type="button">Refresh responses</button><button class="secondary" id="export" type="button" hidden>Export CSV</button></div>
+<div class="actions"><a class="quiet" href="./">Open calculator / sign in</a><button id="refresh" type="button">Refresh responses</button><button class="secondary" id="export" type="button" hidden>Export CSV</button><a id="otherRound" class="quiet" href="?results=1&amp;round=followup">View additional staff responses</a></div>
 <div id="resultsBody" hidden>
 <div id="summary" class="summary"></div><p class="muted small" id="timeSummary"></p>
 <div class="tablewrap"><table><thead><tr><th>Response</th><th>Ease</th><th>Perceived accuracy</th><th>Time saving</th><th>Retail fit</th><th>Recommend</th><th>Manual</th><th>Calculator</th><th>Timing basis</th><th>Mode</th></tr></thead><tbody id="resultRows"></tbody></table></div>
@@ -52,7 +52,9 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const config=window.BATELCO_SUPABASE_CONFIG||{};
-const isResults=new URLSearchParams(location.search).get("results")==="1";
+const params=new URLSearchParams(location.search);
+const isResults=params.get("results")==="1";
+const surveyRound=params.get("round")==="followup"?"followup":"original";
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ratings=[
  {name:"ease",title:"1. How easy was the calculator to use?",left:"Very difficult",right:"Very easy"},
@@ -84,7 +86,7 @@ async function sendFeedback(e){
  if(!uuid.test(code)){notice($("message"),"Please use your personal invitation link or enter a valid invitation code.","error");return;}
  if(basis!=="Not known"&&manual===null&&calculator===null){notice($("message"),"Enter at least one time estimate, or select Not known.","error");return;}
  if(!configured()){notice($("message"),"Service unavailable. Please contact the project owner.","error");return;}
- const payload={invite_code:code,ease:Number(fd.get("ease")),accuracy:fd.get("accuracy")==="unknown"?null:Number(fd.get("accuracy")),time_saving:Number(fd.get("time_saving")),manual_seconds:basis==="Not known"?null:manual,calculator_seconds:basis==="Not known"?null:calculator,timing_basis:basis,retail_fit:Number(fd.get("retail_fit")),recommend:Number(fd.get("recommend")),modes:fd.get("modes"),strengths:String(fd.get("strengths")||"").trim(),improvements:String(fd.get("improvements")||"").trim(),consent:fd.get("consent")==="on"};
+ const payload={invite_code:code,survey_round:surveyRound,ease:Number(fd.get("ease")),accuracy:fd.get("accuracy")==="unknown"?null:Number(fd.get("accuracy")),time_saving:Number(fd.get("time_saving")),manual_seconds:basis==="Not known"?null:manual,calculator_seconds:basis==="Not known"?null:calculator,timing_basis:basis,retail_fit:Number(fd.get("retail_fit")),recommend:Number(fd.get("recommend")),modes:fd.get("modes"),strengths:String(fd.get("strengths")||"").trim(),improvements:String(fd.get("improvements")||"").trim(),consent:fd.get("consent")==="on"};
  const send=$("send");send.disabled=true;send.textContent="Submitting…";notice($("message"),"Saving your response…");
  try {
  const res=await fetch(config.url+"/rest/v1/thesis_staff_feedback",{method:"POST",headers:{"apikey":config.anonKey,"Authorization":"Bearer "+config.anonKey,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify(payload)});
@@ -103,7 +105,7 @@ function avg(key,data=rows){const list=data.map(r=>r[key]).filter(v=>typeof v===
 function renderResults(){
  $("resultsBody").hidden=false;$("export").hidden=!rows.length;
  let sm=$("summary");sm.replaceChildren();
- for(const [value,label] of [[rows.length+"/7","Responses collected"],[avg("ease")+"/5","Average ease (self-reported)"],[avg("accuracy")==="—"?"—":avg("accuracy")+"/5","Average perceived accuracy"]]){
+ for(const [value,label] of [[surveyRound==="original"?rows.length+"/7":String(rows.length),surveyRound==="original"?"Original responses collected":"Additional responses collected"],[avg("ease")+"/5","Average ease (self-reported)"],[avg("accuracy")==="—"?"—":avg("accuracy")+"/5","Average perceived accuracy"]]){
   let box=document.createElement("div");box.className="stat";let h=document.createElement("strong"),l=document.createElement("span");h.textContent=value; l.textContent=label;box.append(h,l);sm.append(box);
  }
  let sums=[];
@@ -132,7 +134,7 @@ async function loadResults(){
  const [{data:profile,error:profileError},{data:aal,error:aalError}]=await Promise.all([adminClient.from("profiles").select("role").eq("id",userRes.data.user.id).maybeSingle(),adminClient.auth.mfa.getAuthenticatorAssuranceLevel()]);
  if(profileError||profile?.role!=="admin"){notice($("accessMessage"),"Only the administrator can view survey answers.","error");return;}
  if(aalError||aal?.currentLevel!=="aal2"){notice($("accessMessage"),"Verify your authenticator code in the calculator first, then return here.","error");return;}
- const {data,error}=await adminClient.from("thesis_staff_feedback").select(fields.join(",")).order("submitted_at",{ascending:true});
+ const {data,error}=await adminClient.from("thesis_staff_feedback").select(fields.join(",")).eq("survey_round",surveyRound).order("submitted_at",{ascending:true});
  if(error)throw new Error("Unable to retrieve feedback. Please refresh or use the private Supabase table editor.");
  rows=data||[];renderResults();notice($("accessMessage"),"Verified administrator. The survey results below are private.","success");
  }catch(error){notice($("accessMessage"),error.message||"Unable to connect to survey results.","error");}
@@ -142,9 +144,9 @@ function csvCell(value){let s=String(value??"");if(/^[\s]*[=+\-@\t\r]/.test(s))s
 function exportData(){
  if(!rows.length)return;
  const csv=[["response_number",...fields].map(csvCell).join(","),...rows.map((r,i)=>[i+1,...fields.map(k=>r[k])].map(csvCell).join(","))].join("\r\n");
- const url=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download="batelco_staff_survey_responses.csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const url=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"})),link=document.createElement("a");link.href=url;link.download=surveyRound==="followup"?"batelco_additional_staff_responses.csv":"batelco_staff_survey_responses.csv";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-if(isResults){$("survey").hidden=true;$("results").hidden=false;$("refresh").addEventListener("click",loadResults);$("export").addEventListener("click",exportData);loadResults();}
+if(isResults){if(surveyRound==="followup"){$("resultsHeading").textContent="Additional staff survey responses";$("otherRound").href="?results=1";$("otherRound").textContent="View original seven responses";}$("survey").hidden=true;$("results").hidden=false;$("refresh").addEventListener("click",loadResults);$("export").addEventListener("click",exportData);loadResults();}
 else{
  ratings.slice(0,3).forEach(q=>$("questions").append(rating(q)));ratings.slice(3).forEach(q=>$("moreQuestions").append(rating(q)));
  const code=new URLSearchParams(location.hash.slice(1)).get("code")||"";
