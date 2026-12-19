@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css">
   <link rel="stylesheet" href="style.css?v=20261218-mfa-qr1">
   <link rel="stylesheet" href="admin-audit.css?v=20261219-audit">
+  <link rel="stylesheet" href="quote-comparison.css?v=20261219-compare">
 </head>
 <body>
 
@@ -286,6 +287,10 @@
                   <span id="monthlyWithRental">BD 0.00</span>
                 </div>
               </div>
+              <div class="comparison-actions">
+                <button type="button" id="compareQuotesBtn" data-comparison-i18n="compareQuotes" disabled>Compare quotations</button>
+                <button type="button" id="compareInsuranceBtn" data-comparison-i18n="compareInsurance" disabled>Compare insurance</button>
+              </div>
             </div>
           </div>
         </div>
@@ -395,6 +400,10 @@
                   <span id="sa_monthlyWithRental">BD 0.00</span>
                 </div>
               </div>
+              <div class="comparison-actions">
+                <button type="button" id="sa_compareQuotesBtn" data-comparison-i18n="compareQuotes" disabled>Compare quotations</button>
+                <button type="button" id="sa_compareInsuranceBtn" data-comparison-i18n="compareInsurance" disabled>Compare insurance</button>
+              </div>
             </div>
           </div>
         </div>
@@ -409,6 +418,39 @@
   </main>
 
 
+
+  <dialog id="quoteComparisonDialog" class="comparison-dialog" aria-labelledby="comparisonTitle">
+    <div class="comparison-header">
+      <h2 id="comparisonTitle">Compare quotations</h2>
+      <button type="button" id="comparisonClose" class="comparison-close" data-comparison-i18n="close">Close</button>
+    </div>
+    <p id="comparisonContext" class="comparison-context"></p>
+    <p id="comparisonNotice" class="comparison-notice" role="status" hidden></p>
+    <div id="comparisonAlternativeFields" class="comparison-fields">
+      <div class="comparison-field">
+        <label for="comparisonPackage" data-comparison-i18n="alternativePackage">Alternative package</label>
+        <select id="comparisonPackage"></select>
+      </div>
+      <div id="comparisonBundleField" class="comparison-field" hidden>
+        <label for="comparisonBundleSearch" data-comparison-i18n="bundleSearch">Search alternative bundles (optional)</label>
+        <input type="search" id="comparisonBundleSearch" autocomplete="off">
+        <label for="comparisonBundle" class="comparison-sr-only" data-comparison-i18n="chooseBundle">Choose alternative bundle</label>
+        <select id="comparisonBundle"></select>
+      </div>
+      <div class="comparison-field">
+        <label for="comparisonDevice" data-comparison-i18n="alternativeAmount">Alternative device amount (BD)</label>
+        <input type="number" id="comparisonDevice" min="0.001" step="0.001" inputmode="decimal">
+      </div>
+    </div>
+    <div id="comparisonInsuranceFields" class="comparison-fields" hidden>
+      <div class="comparison-field">
+        <label for="comparisonPlan" data-comparison-i18n="insurancePlan">Insurance plan to compare</label>
+        <select id="comparisonPlan"></select>
+      </div>
+    </div>
+    <div id="comparisonResults" class="comparison-results"></div>
+    <p class="comparison-footnote" data-comparison-i18n="footnote">Comparison only. Your original quotation is not changed or saved.</p>
+  </dialog>
 
   <!-- Authentication dialog: admin access is granted only after Supabase verifies the account role. -->
   <div id="authDialog" class="auth-backdrop" hidden>
@@ -466,11 +508,12 @@
   <script src="chatbot.js?v=20261218-calculator-fixes"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
-  <script src="app.js?v=20261218-calculator-fixes"></script>
+  <script src="app.js?v=20261219-compare"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="auth-config.js"></script>
   <script src="auth.js?v=20261218-mfa-unique-factor"></script>
-  <script src="secure-admin-data.js?v=20261218-calculator-fixes"></script>
+  <script src="secure-admin-data.js?v=20261219-compare"></script>
   <script src="admin-audit.js?v=20261219-audit"></script>
+  <script src="quote-comparison.js?v=20261219-compare"></script>
 </body>
 </html>

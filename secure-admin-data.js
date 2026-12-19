@@ -11,6 +11,7 @@
     populateRemoveBundleDropdown();
     calculateTotal();
     calculateStandaloneTotal();
+    document.dispatchEvent(new Event("calculator:settings-refreshed"));
   }
 
   function applySettings(row) {
@@ -174,3 +175,4 @@
 
   document.addEventListener("DOMContentLoaded", loadSettings);
 })();
+

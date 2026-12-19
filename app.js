@@ -972,6 +972,11 @@ const elements = {
   sa_resetBtn: document.getElementById('sa_resetBtn'),
   sa_printQuoteBtn: document.getElementById('sa_printQuoteBtn'),
 
+  compareQuotesBtn: document.getElementById('compareQuotesBtn'),
+  compareInsuranceBtn: document.getElementById('compareInsuranceBtn'),
+  sa_compareQuotesBtn: document.getElementById('sa_compareQuotesBtn'),
+  sa_compareInsuranceBtn: document.getElementById('sa_compareInsuranceBtn'),
+
   saveHistoryBtn: document.getElementById('saveHistoryBtn'),
   viewHistoryBtn: document.getElementById('viewHistoryBtn'),
   sa_saveHistoryBtn: document.getElementById('sa_saveHistoryBtn'),
@@ -1092,7 +1097,7 @@ function validateDeviceAmount(input, prefix = '') {
   const message = currentLang === 'ar' ? 'يرجى إدخال مبلغ جهاز صحيح.' : 'Enter a valid non-negative device amount.';
   input.setCustomValidity(invalid ? message : '');
   // Never allow an incomplete or invalid value to be saved or printed.
-  [prefix + 'printQuoteBtn', prefix + 'saveHistoryBtn'].forEach(key => {
+  [prefix + 'printQuoteBtn', prefix + 'saveHistoryBtn', prefix + 'compareQuotesBtn', prefix + 'compareInsuranceBtn'].forEach(key => {
     if (elements[key]) elements[key].disabled = Boolean(invalid || price <= 0);
   });
   if (invalid) {
@@ -1105,89 +1110,61 @@ function validateDeviceAmount(input, prefix = '') {
   return price;
 }
 
+// Single calculation engine used by the main calculator and comparison tools.
+// Keep pricing, cap, risk, VAT and fee behavior identical in both.
+function calculateQuote({ type, deviceVal, termVal, riskMonths, tenure, segment = 'mass',
+  selectedPkgKey, insuranceType, addAppleCharges = false, addRegFee = false }) {
+  const standalone = type === 'standalone';
+  const pkgObj = standalone ? findPkg(selectedPkgKey, 'standalone') : null;
+  const cap = standalone
+    ? (pkgObj ? getConfiguredCap(pkgObj, tenure) : Infinity)
+    : (selectedPkgKey ? getDynamicCap(selectedPkgKey, tenure, segment) : 0);
+  const gap = selectedPkgKey ? Math.max(0, deviceVal - cap) : 0;
+  const baseDeviceMonthly = termVal > 0
+    ? (selectedPkgKey ? Math.min(deviceVal, cap) : deviceVal) / termVal : 0;
+  const deviceMonthly = baseDeviceMonthly + (!standalone && addAppleCharges ? 1.100 : 0);
+  const insuranceVat = INSURANCE_VAT_PLANS[insuranceType]?.[termVal] || 0;
+  const insuranceMonthly = getInsuranceMonthlyRate(insuranceType, termVal);
+  const vat = deviceVal * 0.10;
+  const riskDP = baseDeviceMonthly * riskMonths;
+  const monthly = deviceMonthly + insuranceMonthly + (addRegFee ? 5.500 : 0);
+  return {
+    cap: selectedPkgKey ? cap : 0, gap, deviceMonthly, insuranceAmount: insuranceMonthly,
+    riskDP, vat, insuranceVat, total: insuranceVat + vat + riskDP + gap,
+    monthly, monthlyWithRental: monthly + getPackageRentalFee(selectedPkgKey)
+  };
+}
+
+function readQuoteInputs(type, deviceVal) {
+  const p = type === 'standalone' ? 'sa_' : '';
+  return {
+    type, deviceVal: deviceVal ?? Number(elements[p + 'deviceInput'].value),
+    termVal: Number(elements[p + 'term'].value), riskMonths: Number(elements[p + 'risk'].value),
+    tenure: elements[p + 'customer'].value, segment: p ? 'mass' : (elements.segment?.value || 'mass'),
+    selectedPkgKey: elements[p + 'package'].value, insuranceType: elements[p + 'insurance'].value,
+    addAppleCharges: !p && Boolean(elements.appleCharges?.checked),
+    addRegFee: Boolean(elements[p + 'regFeeCheck']?.checked)
+  };
+}
+
+function renderQuote(type, deviceVal) {
+  const prefix = type === 'standalone' ? 'sa_' : '';
+  const quote = calculateQuote(readQuoteInputs(type, deviceVal));
+  for (const [key, value] of Object.entries(quote)) {
+    elements[prefix + key].textContent = key === 'insuranceAmount' ? formatBD3(value) : formatBD(value);
+  }
+}
+
 function calculateTotal() {
   syncClientInfoForPrint();
   const deviceVal = validateDeviceAmount(elements.deviceInput);
-  if (deviceVal === null) return;
-  const termVal = Number(elements.term.value);
-  const riskMonths = Number(elements.risk.value); 
-  const tenure = elements.customer.value; 
-  const segment = elements.segment ? elements.segment.value : 'mass';
-  const selectedPkgKey = elements.package.value;
-  
-  const packageRentalFee = getPackageRentalFee(selectedPkgKey);
-  const insuranceType = elements.insurance.value;
-  const addAppleCharges = elements.appleCharges ? elements.appleCharges.checked : false;
-  const addRegFee = elements.regFeeCheck ? elements.regFeeCheck.checked : false;
-
-  const cap = selectedPkgKey ? getDynamicCap(selectedPkgKey, tenure, segment) : 0;
-  const gap = Math.max(0, deviceVal - cap);
-
-  let insuranceVat = 0;
-  let insuranceMonthly = 0;
-  if (insuranceType !== '0') {
-    if (INSURANCE_VAT_PLANS[insuranceType]) insuranceVat = INSURANCE_VAT_PLANS[insuranceType][termVal] || 0;
-    insuranceMonthly = getInsuranceMonthlyRate(insuranceType, termVal);
-  }
-
-  const amountToFinance = selectedPkgKey ? Math.min(deviceVal, cap) : deviceVal;
-  const baseDeviceMonthly = termVal > 0 ? amountToFinance / termVal : 0;
-  let deviceMonthly = baseDeviceMonthly + (addAppleCharges ? 1.100 : 0);
-
-  const vat = deviceVal * 0.10;
-  const riskDP = baseDeviceMonthly * riskMonths;
-  const regFee = addRegFee ? 5.500 : 0;
-
-  elements.cap.textContent = selectedPkgKey ? formatBD(cap) : "BD 0.00";
-  elements.gap.textContent = selectedPkgKey ? formatBD(gap) : "BD 0.00";
-  elements.deviceMonthly.textContent = formatBD(deviceMonthly);
-  elements.insuranceAmount.textContent = formatBD3(insuranceMonthly);
-  elements.riskDP.textContent = formatBD(riskDP);
-  elements.vat.textContent = formatBD(vat);
-  elements.insuranceVat.textContent = formatBD(insuranceVat);
-  elements.total.textContent = formatBD(insuranceVat + vat + riskDP + (selectedPkgKey ? gap : 0));
-  elements.monthly.textContent = formatBD(deviceMonthly + insuranceMonthly + regFee);
-  elements.monthlyWithRental.textContent = formatBD(deviceMonthly + insuranceMonthly + regFee + packageRentalFee);
+  if (deviceVal !== null) renderQuote('postpaid', deviceVal);
 }
 
 function calculateStandaloneTotal() {
   syncClientInfoForPrint();
   const deviceVal = validateDeviceAmount(elements.sa_deviceInput, 'sa_');
-  if (deviceVal === null) return;
-  const termVal = Number(elements.sa_term.value);
-  const riskMonths = Number(elements.sa_risk.value);
-  const tenure = elements.sa_customer.value;
-  const selectedPkgKey = elements.sa_package.value;
-  const packageRentalFee = getPackageRentalFee(selectedPkgKey);
-  const insuranceType = elements.sa_insurance.value;
-  const addRegFee = elements.sa_regFeeCheck ? elements.sa_regFeeCheck.checked : false;
-
-  const pkgObj = findPkg(selectedPkgKey, 'standalone');
-  const cap = pkgObj ? getConfiguredCap(pkgObj, tenure) : Infinity;
-
-  const gap = selectedPkgKey && isFinite(cap) ? Math.max(0, deviceVal - cap) : 0;
-  let insuranceVat = 0, insuranceMonthly = 0;
-  if (insuranceType !== '0') {
-    if (INSURANCE_VAT_PLANS[insuranceType]) insuranceVat = INSURANCE_VAT_PLANS[insuranceType][termVal] || 0;
-    insuranceMonthly = getInsuranceMonthlyRate(insuranceType, termVal);
-  }
-
-  const amountToFinance = selectedPkgKey ? (isFinite(cap) ? Math.min(deviceVal, cap) : deviceVal) : deviceVal;
-  const deviceMonthly = termVal > 0 ? amountToFinance / termVal : 0;
-  const vat = deviceVal * 0.10;
-  const riskDP = deviceMonthly * riskMonths;
-  const regFee = addRegFee ? 5.500 : 0;
-  
-  elements.sa_cap.textContent = selectedPkgKey ? formatBD(cap) : "BD 0.00";
-  elements.sa_gap.textContent = selectedPkgKey ? formatBD(gap) : "BD 0.00";
-  elements.sa_deviceMonthly.textContent = formatBD(deviceMonthly);
-  elements.sa_insuranceAmount.textContent = formatBD3(insuranceMonthly);
-  elements.sa_riskDP.textContent = formatBD(riskDP);
-  elements.sa_vat.textContent = formatBD(vat);
-  elements.sa_insuranceVat.textContent = formatBD(insuranceVat);
-  elements.sa_total.textContent = formatBD(insuranceVat + vat + riskDP + (selectedPkgKey ? gap : 0));
-  elements.sa_monthly.textContent = formatBD(deviceMonthly + insuranceMonthly + regFee);
-  elements.sa_monthlyWithRental.textContent = formatBD(deviceMonthly + insuranceMonthly + regFee + packageRentalFee);
+  if (deviceVal !== null) renderQuote('standalone', deviceVal);
 }
 
 
@@ -1402,8 +1379,8 @@ function populateRemoveBundleDropdown() {
   });
 }
 
-function getBundlesForSelectedPackage() {
-  const selectedPackage = findPkg(elements.package.value, 'postpaid');
+function getBundlesForSelectedPackage(packageKeyValue = elements.package.value) {
+  const selectedPackage = findPkg(packageKeyValue, 'postpaid');
   const packageName = String(selectedPackage?.label || '').toLowerCase();
   const packageKey = String(selectedPackage?.key || '').toLowerCase();
 
@@ -1823,3 +1800,4 @@ document.addEventListener('DOMContentLoaded', () => {
     if (label) label.title = tip;
   });
 });
+
