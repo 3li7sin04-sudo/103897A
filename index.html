@@ -7,6 +7,7 @@
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css">
   <link rel="stylesheet" href="style.css?v=20261218-mfa-qr1">
+  <link rel="stylesheet" href="admin-audit.css?v=20261219-audit">
 </head>
 <body>
 
@@ -94,6 +95,39 @@
             <button type="button" id="removeBundleBtn" class="delete-btn" data-i18n="deleteBundle">Delete Bundle</button>
           </div>
         </div>
+        <section class="audit-area" aria-labelledby="auditHeading">
+          <div class="audit-area-heading">
+            <div>
+              <h4 id="auditHeading" data-audit-i18n="title">Administrator Audit Log</h4>
+              <p data-audit-i18n="subtitle">Review package and bundle changes recorded by the database.</p>
+            </div>
+            <button type="button" id="auditToggle" aria-expanded="false" aria-controls="auditPanel" data-audit-i18n="open">View audit log</button>
+          </div>
+          <div id="auditPanel" hidden>
+            <div class="audit-filters">
+              <label for="auditAction"><span data-audit-i18n="action">Action</span>
+                <select id="auditAction">
+                  <option value="" data-audit-i18n="allActions">All actions</option>
+                  <option value="added" data-audit-i18n="added">Added</option>
+                  <option value="updated" data-audit-i18n="updated">Updated</option>
+                  <option value="deleted" data-audit-i18n="deleted">Deleted</option>
+                </select>
+              </label>
+              <label for="auditType"><span data-audit-i18n="type">Item type</span>
+                <select id="auditType">
+                  <option value="" data-audit-i18n="allTypes">All types</option>
+                  <option value="postpaid_package" data-audit-i18n="postpaid_package">Postpaid package</option>
+                  <option value="standalone_package" data-audit-i18n="standalone_package">Standalone package</option>
+                  <option value="device_bundle" data-audit-i18n="device_bundle">Device bundle</option>
+                </select>
+              </label>
+              <button type="button" id="auditRefresh" data-audit-i18n="refresh">Refresh</button>
+            </div>
+            <p id="auditStatus" role="status" aria-live="polite"></p>
+            <div id="auditEntries" class="audit-entries"></div>
+            <button type="button" id="auditMore" class="audit-more" hidden data-audit-i18n="older">Load older entries</button>
+          </div>
+        </section>
       </div>
 
       <!-- Navigation Tabs -->
@@ -437,5 +471,6 @@
   <script src="auth-config.js"></script>
   <script src="auth.js?v=20261218-mfa-unique-factor"></script>
   <script src="secure-admin-data.js?v=20261218-calculator-fixes"></script>
+  <script src="admin-audit.js?v=20261219-audit"></script>
 </body>
 </html>

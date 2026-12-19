@@ -1,0 +1,32 @@
+/* Audit log stays within the authenticated admin panel and is never printed. */
+.audit-area { margin-top: 18px; padding: 16px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--navy); color: var(--text-color); }
+.audit-area-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.audit-area h4 { margin: 0 0 5px; font-size: 1rem; color: var(--text-color); }
+.audit-area p { margin: 0; color: var(--text-muted); font-size: .85rem; line-height: 1.5; }
+.audit-area button { width: auto; min-height: 38px; padding: 8px 14px; border-radius: 7px; font-size: .85rem; }
+.audit-area button:disabled { opacity: .55; cursor: wait; }
+.audit-area #auditPanel[hidden], .audit-area [hidden] { display: none !important; }
+.audit-filters { display: flex; align-items: end; gap: 10px; flex-wrap: wrap; margin: 16px 0 12px; }
+.audit-filters label { display: flex; flex-direction: column; gap: 5px; flex: 1 1 150px; min-width: 0; font-size: .8rem; }
+.audit-filters select { width: 100%; min-height: 38px; }
+.audit-area #auditStatus { margin: 8px 0; }
+.audit-area #auditStatus[data-error="true"] { color: #ffacb8; }
+.audit-entries { display: grid; gap: 10px; }
+.audit-entry { background: #232d46; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; }
+.audit-entry-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 9px; padding: 12px 14px; }
+.audit-entry-title { flex: 1 1 220px; min-width: 0; }
+.audit-entry-title strong { display: block; overflow-wrap: anywhere; line-height: 1.4; }
+.audit-entry-title p { margin-top: 4px; overflow-wrap: anywhere; }
+.audit-entry time { font-size: .75rem; color: var(--text-muted); white-space: nowrap; }
+.audit-pill { display: inline-block; font-size: .74rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.audit-pill[data-action="added"] { color: #abf0c5; background: #173e32; }
+.audit-pill[data-action="updated"] { color: #f8d68e; background: #44361e; }
+.audit-pill[data-action="deleted"] { color: #ffc0ca; background: #572b39; }
+.audit-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--border-color); }
+.audit-value { min-width: 0; padding: 10px 14px; font-size: .82rem; overflow-wrap: anywhere; }
+.audit-value + .audit-value { border-inline-start: 1px solid var(--border-color); }
+.audit-value span { display: block; font-size: .72rem; color: var(--text-muted); margin-bottom: 4px; }
+.audit-value pre { color: var(--text-color); margin: 0; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.audit-more { margin-top: 12px; }
+@media (max-width: 480px) { .audit-area { padding: 12px; } .audit-values { grid-template-columns: 1fr; } .audit-value + .audit-value { border-inline-start: 0; border-top: 1px solid var(--border-color); } }
+@media print { .audit-area { display: none !important; } }
